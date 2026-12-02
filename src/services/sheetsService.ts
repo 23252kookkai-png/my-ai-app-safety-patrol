@@ -9,8 +9,11 @@ import {
 } from '../types/safety';
 import { getIsoWeekString, getMonthYearString } from '../utils/dateUtils';
 
+export const DEFAULT_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbznmWyYsTa1PsrsjFSawgtiI8QHEB8fYoRXf2NsuzgG48--BnsWxQf7cylAo7IhrlAPqA/exec';
+
 const RECORDS_STORAGE_KEY = 'safetrack_ehs_records_v1';
-const CONFIG_STORAGE_KEY = 'safetrack_ehs_sheet_config_v1';
+const CONFIG_STORAGE_KEY = 'safetrack_ehs_sheet_config_v2';
 
 export function loadLocalRecords(): SafetyRecord[] {
   try {
@@ -41,14 +44,20 @@ export function loadConnectionConfig(): SheetConnectionConfig {
   try {
     const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw) as Partial<SheetConnectionConfig>;
+      return {
+        mode: parsed.mode || 'apps_script',
+        webAppUrl: parsed.webAppUrl || DEFAULT_APPS_SCRIPT_URL,
+        sheetName: parsed.sheetName || 'UnsafeConditions',
+        lastSyncedAt: parsed.lastSyncedAt || null,
+      };
     }
   } catch {
     // fallback
   }
   return {
-    mode: 'local',
-    webAppUrl: '',
+    mode: 'apps_script',
+    webAppUrl: DEFAULT_APPS_SCRIPT_URL,
     sheetName: 'UnsafeConditions',
     lastSyncedAt: null,
   };
@@ -63,19 +72,20 @@ export function saveConnectionConfig(config: SheetConnectionConfig): void {
 }
 
 function normalizeArea(val: string): SafetyArea {
+  const s = String(val || '').trim();
   const found = SAFETY_AREAS.find(
-    (a) => a.toLowerCase() === String(val).trim().toLowerCase()
+    (a) => a.toLowerCase() === s.toLowerCase()
   );
   if (found) return found;
-  if (val.includes('WH')) return '1. WH A';
-  if (val.includes('ATE')) return '2. ATE';
-  if (val.includes('UV')) return '3. UV';
-  if (val.includes('PVC')) return '4. PVC';
+  if (s.toUpperCase().includes('WH')) return '1. WH A';
+  if (s.toUpperCase().includes('ATE')) return '2. ATE';
+  if (s.toUpperCase().includes('UV')) return '3. UV';
+  if (s.toUpperCase().includes('PVC')) return '4. PVC';
   return '5. Other';
 }
 
 function normalizeRiskLevel(val: string): RiskLevel {
-  const s = String(val).trim().toLowerCase();
+  const s = String(val || '').trim().toLowerCase();
   if (s === 'critical') return 'Critical';
   if (s === 'high') return 'High';
   if (s === 'low') return 'Low';
@@ -83,98 +93,227 @@ function normalizeRiskLevel(val: string): RiskLevel {
 }
 
 function normalizeStatus(val: string): ActionStatus {
-  const s = String(val).trim().toLowerCase();
+  const s = String(val || '').trim().toLowerCase();
   if (s === 'completed' || s === 'closed' || s === 'done') return 'Completed';
   if (s === 'in progress' || s === 'in-progress') return 'In Progress';
   if (s === 'overdue') return 'Overdue';
   return 'Open';
 }
 
+function normalizeDateField(val: unknown): string {
+  if (!val) return '';
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    return s.slice(0, 10);
+  }
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    return d.toISOString().slice(0, 10);
+  }
+  return s;
+}
+
+function pickField(
+  obj: Record<string, unknown>,
+  keys: string[]
+): string {
+  for (const k of keys) {
+    if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+      return String(obj[k]);
+    }
+  }
+  const lowerMap = new Map<string, unknown>();
+  for (const [k, v] of Object.entries(obj)) {
+    lowerMap.set(k.toLowerCase().trim(), v);
+  }
+  for (const k of keys) {
+    const val = lowerMap.get(k.toLowerCase().trim());
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      return String(val);
+    }
+  }
+  return '';
+}
+
+function mapRawRowToRecord(
+  raw: Record<string, unknown>,
+  index: number
+): SafetyRecord {
+  const inspectionDate =
+    normalizeDateField(
+      pickField(raw, ['inspectionDate', 'Inspection Date', 'date', 'Date'])
+    ) || new Date().toISOString().slice(0, 10);
+
+  return {
+    id:
+      pickField(raw, ['id', 'ID', 'Id', 'recordId']) ||
+      `UC-SHEET-${String(index + 1).padStart(3, '0')}`,
+    inspectionDate,
+    week:
+      pickField(raw, ['week', 'Week']) || getIsoWeekString(inspectionDate),
+    monthYear:
+      pickField(raw, ['monthYear', 'Month-Year', 'month', 'Month']) ||
+      getMonthYearString(inspectionDate),
+    area: normalizeArea(pickField(raw, ['area', 'Area'])),
+    riskCategory:
+      pickField(raw, ['riskCategory', 'Risk Category', 'category']) || 'Other',
+    unsafeConditionDetail: pickField(raw, [
+      'unsafeConditionDetail',
+      'Unsafe Condition Detail',
+      'detail',
+      'description',
+    ]),
+    riskLevel: normalizeRiskLevel(
+      pickField(raw, ['riskLevel', 'Risk Level', 'risk'])
+    ),
+    assignee: pickField(raw, ['assignee', 'Assignee', 'owner']),
+    dueDate: normalizeDateField(pickField(raw, ['dueDate', 'Due Date'])),
+    closedDate: normalizeDateField(
+      pickField(raw, ['closedDate', 'Closed Date'])
+    ),
+    status: normalizeStatus(pickField(raw, ['status', 'Status'])),
+    correctiveActionDetail: pickField(raw, [
+      'correctiveActionDetail',
+      'Corrective Action Detail',
+      'correctiveAction',
+      'action',
+    ]),
+    beforeImageUrl: pickField(raw, [
+      'beforeImageUrl',
+      'Before Image URL',
+      'beforeImage',
+    ]),
+    afterImageUrl: pickField(raw, [
+      'afterImageUrl',
+      'After Image URL',
+      'afterImage',
+    ]),
+  };
+}
+
 export async function fetchRecordsFromAppsScript(
   webAppUrl: string
 ): Promise<{ rows: SafetyRecord[]; sheetName?: string }> {
-  const res = await fetch(webAppUrl.trim(), {
+  const targetUrl = webAppUrl.trim();
+  const separator = targetUrl.includes('?') ? '&' : '?';
+  const res = await fetch(`${targetUrl}${separator}_t=${Date.now()}`, {
     method: 'GET',
     redirect: 'follow',
   });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: ไม่สามารถเชื่อมต่อ Google Apps Script ได้`);
+    throw new Error(`HTTP ${res.status}: Unable to connect to Google Apps Script`);
   }
+
   const data = await res.json();
-  if (data.status !== 'ok' || !Array.isArray(data.rows)) {
-    throw new Error(data.message || 'รูปแบบข้อมูลจาก Google Sheets ไม่ถูกต้อง');
+
+  let rawList: Record<string, unknown>[] = [];
+  let sheetName: string | undefined;
+
+  if (Array.isArray(data)) {
+    rawList = data;
+  } else if (data && typeof data === 'object') {
+    if (data.status === 'error') {
+      throw new Error(data.message || 'Google Sheets returned an error');
+    }
+    sheetName = data.sheetName;
+    if (Array.isArray(data.rows)) {
+      rawList = data.rows;
+    } else if (Array.isArray(data.data)) {
+      rawList = data.data;
+    } else if (Array.isArray(data.items)) {
+      rawList = data.items;
+    } else if (Array.isArray(data.values) && data.values.length > 1) {
+      const headers = data.values[0].map((h: unknown) => String(h || ''));
+      rawList = data.values.slice(1).map((row: unknown[]) => {
+        const obj: Record<string, unknown> = {};
+        headers.forEach((h: string, i: number) => {
+          obj[h] = row[i];
+        });
+        return obj;
+      });
+    } else if (data.status !== 'ok') {
+      throw new Error(data.message || 'Invalid response format from Google Sheets');
+    }
   }
 
-  const normalized: SafetyRecord[] = data.rows.map((r: Partial<SafetyRecord>) => {
-    const inspectionDate = r.inspectionDate || '2026-12-01';
-    return {
-      id: r.id || 'UC-UNKNOWN',
-      inspectionDate,
-      week: r.week || getIsoWeekString(inspectionDate),
-      monthYear: r.monthYear || getMonthYearString(inspectionDate),
-      area: normalizeArea(r.area || '5. Other'),
-      riskCategory: r.riskCategory || 'Other',
-      unsafeConditionDetail: r.unsafeConditionDetail || '',
-      riskLevel: normalizeRiskLevel(r.riskLevel || 'Medium'),
-      assignee: r.assignee || '',
-      dueDate: r.dueDate || '',
-      closedDate: r.closedDate || '',
-      status: normalizeStatus(r.status || 'Open'),
-      correctiveActionDetail: r.correctiveActionDetail || '',
-      beforeImageUrl: r.beforeImageUrl || '',
-      afterImageUrl: r.afterImageUrl || '',
-    };
-  });
+  const normalized: SafetyRecord[] = rawList
+    .filter((item) => item && typeof item === 'object')
+    .map((item, idx) => mapRawRowToRecord(item, idx));
 
-  return { rows: normalized, sheetName: data.sheetName };
+  return { rows: normalized, sheetName };
+}
+
+/**
+ * Sends JSON payload via POST to Google Apps Script Web App.
+ * Uses text/plain to avoid CORS preflight, and falls back to mode: 'no-cors'
+ * if the Apps Script deployment blocks reading the redirected response.
+ */
+async function postToAppsScript(
+  webAppUrl: string,
+  payload: Record<string, unknown>
+): Promise<{ opaque: boolean; json?: Record<string, unknown> }> {
+  const targetUrl = webAppUrl.trim();
+  const body = JSON.stringify(payload);
+
+  try {
+    const res = await fetch(targetUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body,
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const text = await res.text();
+    let json: Record<string, unknown> | undefined;
+    try {
+      json = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      return { opaque: false };
+    }
+    if (json?.status === 'error') {
+      throw new Error(String(json.message || 'Google Sheets error'));
+    }
+    return { opaque: false, json };
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith('HTTP ')) {
+      throw err;
+    }
+    // Fallback to no-cors POST so Google Apps Script doPost(e) still receives the JSON payload
+    await fetch(targetUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body,
+    });
+    return { opaque: true };
+  }
 }
 
 export async function upsertRecordToAppsScript(
   webAppUrl: string,
   record: SafetyRecord
 ): Promise<void> {
-  const res = await fetch(webAppUrl.trim(), {
-    method: 'POST',
-    redirect: 'follow',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8',
-    },
-    body: JSON.stringify({
-      action: 'upsert',
-      record,
-    }),
+  await postToAppsScript(webAppUrl, {
+    action: 'upsert',
+    record,
+    ...record,
   });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: บันทึกข้อมูลไปยัง Google Sheets ไม่สำเร็จ`);
-  }
-  const data = await res.json();
-  if (data.status !== 'ok') {
-    throw new Error(data.message || 'บันทึกข้อมูลไม่สำเร็จ');
-  }
 }
 
 export async function deleteRecordFromAppsScript(
   webAppUrl: string,
   id: string
 ): Promise<void> {
-  const res = await fetch(webAppUrl.trim(), {
-    method: 'POST',
-    redirect: 'follow',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8',
-    },
-    body: JSON.stringify({
-      action: 'delete',
-      id,
-    }),
+  await postToAppsScript(webAppUrl, {
+    action: 'delete',
+    id,
   });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: ลบข้อมูลไม่สำเร็จ`);
-  }
-  const data = await res.json();
-  if (data.status !== 'ok') {
-    throw new Error(data.message || 'ลบข้อมูลไม่สำเร็จ');
-  }
 }
 
 export async function uploadImageToAppsScript(
@@ -183,27 +322,17 @@ export async function uploadImageToAppsScript(
   mimeType: string,
   base64Data: string
 ): Promise<string> {
-  const res = await fetch(webAppUrl.trim(), {
-    method: 'POST',
-    redirect: 'follow',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8',
-    },
-    body: JSON.stringify({
-      action: 'uploadImage',
-      fileName,
-      mimeType,
-      base64Data,
-    }),
+  const result = await postToAppsScript(webAppUrl, {
+    action: 'uploadImage',
+    fileName,
+    mimeType,
+    base64Data,
   });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: อัปโหลดรูปภาพไปยัง Drive ไม่สำเร็จ`);
+  if (!result.opaque && result.json?.url) {
+    return String(result.json.url);
   }
-  const data = await res.json();
-  if (data.status !== 'ok' || !data.url) {
-    throw new Error(data.message || 'ไม่สามารถสร้างลิงก์รูปภาพได้');
-  }
-  return data.url;
+  // If no-cors opaque response occurred, return compressed Data URL as resilient fallback
+  return base64Data;
 }
 
 /**
@@ -217,10 +346,10 @@ export function compressImageFile(
 ): Promise<{ dataUrl: string; mimeType: string; fileName: string }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
+    reader.onerror = () => reject(new Error('Failed to read image file'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('ไฟล์รูปภาพไม่ถูกต้อง'));
+      img.onerror = () => reject(new Error('Invalid image file'));
       img.onload = () => {
         let width = img.width;
         let height = img.height;
@@ -233,7 +362,7 @@ export function compressImageFile(
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          reject(new Error('ไม่สามารถประมวลผลรูปภาพได้'));
+          reject(new Error('Unable to process image'));
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);

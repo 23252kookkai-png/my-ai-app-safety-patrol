@@ -263,10 +263,10 @@ export default function App() {
   };
 
   const handleSaveRecord = async (updated: SafetyRecord) => {
-    if (
+    const isLiveSheet =
       connectionConfig.mode === 'apps_script' &&
-      connectionConfig.webAppUrl.trim()
-    ) {
+      Boolean(connectionConfig.webAppUrl.trim());
+    if (isLiveSheet) {
       await upsertRecordToAppsScript(connectionConfig.webAppUrl, updated);
     }
     setRecords((prev) => {
@@ -278,13 +278,18 @@ export default function App() {
       return next;
     });
     showToast(t.toasts.savedRecord(updated.id));
+    if (isLiveSheet) {
+      setTimeout(() => {
+        void syncFromSheet(connectionConfig);
+      }, 1200);
+    }
   };
 
   const handleCreateRecord = async (created: SafetyRecord) => {
-    if (
+    const isLiveSheet =
       connectionConfig.mode === 'apps_script' &&
-      connectionConfig.webAppUrl.trim()
-    ) {
+      Boolean(connectionConfig.webAppUrl.trim());
+    if (isLiveSheet) {
       await upsertRecordToAppsScript(connectionConfig.webAppUrl, created);
     }
     setRecords((prev) => {
@@ -293,13 +298,18 @@ export default function App() {
       return next;
     });
     showToast(t.toasts.createdRecord(created.id));
+    if (isLiveSheet) {
+      setTimeout(() => {
+        void syncFromSheet(connectionConfig);
+      }, 1200);
+    }
   };
 
   const handleDeleteRecord = async (id: string) => {
-    if (
+    const isLiveSheet =
       connectionConfig.mode === 'apps_script' &&
-      connectionConfig.webAppUrl.trim()
-    ) {
+      Boolean(connectionConfig.webAppUrl.trim());
+    if (isLiveSheet) {
       await deleteRecordFromAppsScript(connectionConfig.webAppUrl, id);
     }
     setRecords((prev) => {
@@ -308,6 +318,11 @@ export default function App() {
       return next;
     });
     showToast(t.toasts.deletedRecord(id));
+    if (isLiveSheet) {
+      setTimeout(() => {
+        void syncFromSheet(connectionConfig);
+      }, 1200);
+    }
   };
 
   const handleSaveConfig = async (nextConfig: SheetConnectionConfig) => {
