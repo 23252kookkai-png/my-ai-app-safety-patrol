@@ -44,7 +44,7 @@ import { computeEffectiveStatus, recordsToCsv } from './utils/dateUtils';
 
 const DEFAULT_FILTERS: FilterState = {
   timeMode: 'all',
-  selectedWeek: 'ALL',
+  selectedWeekOfMonth: 'ALL',
   selectedMonth: 'ALL',
   area: 'ALL',
   status: 'ALL',
@@ -148,14 +148,6 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const availableWeeks = useMemo(() => {
-    const set = new Set<string>();
-    for (const r of normalizedRecords) {
-      if (r.week) set.add(r.week);
-    }
-    return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [normalizedRecords]);
-
   const availableMonths = useMemo(() => {
     const set = new Set<string>();
     for (const r of normalizedRecords) {
@@ -168,19 +160,19 @@ export default function App() {
     const q = filters.searchQuery.trim().toLowerCase();
     return normalizedRecords
       .filter((r) => {
-        if (
-          filters.timeMode === 'weekly' &&
-          filters.selectedWeek !== 'ALL' &&
-          r.week !== filters.selectedWeek
-        ) {
-          return false;
-        }
-        if (
-          filters.timeMode === 'monthly' &&
-          filters.selectedMonth !== 'ALL' &&
-          r.monthYear !== filters.selectedMonth
-        ) {
-          return false;
+        if (filters.timeMode !== 'all') {
+          if (
+            filters.selectedMonth !== 'ALL' &&
+            r.monthYear !== filters.selectedMonth
+          ) {
+            return false;
+          }
+          if (
+            filters.selectedWeekOfMonth !== 'ALL' &&
+            r.weekOfMonth !== filters.selectedWeekOfMonth
+          ) {
+            return false;
+          }
         }
         if (filters.area !== 'ALL' && r.area !== filters.area) {
           return false;
@@ -480,7 +472,6 @@ export default function App() {
             <FilterBar
               filters={filters}
               onChange={setFilters}
-              availableWeeks={availableWeeks}
               availableMonths={availableMonths}
               onReset={() => setFilters(DEFAULT_FILTERS)}
               totalMatching={filteredRecords.length}

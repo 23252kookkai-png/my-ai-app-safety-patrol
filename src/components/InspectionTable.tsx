@@ -183,7 +183,7 @@ export function InspectionTable({
                       {formatDisplayDate(r.inspectionDate, lang)}
                     </div>
                     <div className="text-[11px] font-mono-tabular text-slate-400 mt-0.5">
-                      {r.week} · {r.monthYear}
+                      {t.filter.weekOfMonthOption(r.weekOfMonth)} · {r.monthYear}
                     </div>
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap align-top font-medium text-slate-800">

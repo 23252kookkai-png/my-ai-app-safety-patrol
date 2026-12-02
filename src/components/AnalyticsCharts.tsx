@@ -81,7 +81,11 @@ export function AnalyticsCharts({
       { label: string; total: number; completed: number; openLike: number }
     >();
     for (const r of records) {
-      const key = useMonth ? r.monthYear : r.week;
+      const key = useMonth
+        ? r.monthYear
+        : r.monthYear
+          ? `${r.monthYear} W${r.weekOfMonth}`
+          : r.week;
       if (!key) continue;
       const existing = buckets.get(key) || {
         label: key,

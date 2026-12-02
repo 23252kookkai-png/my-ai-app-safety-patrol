@@ -7,7 +7,11 @@ import {
   SAFETY_AREAS,
   SheetConnectionConfig,
 } from '../types/safety';
-import { getIsoWeekString, getMonthYearString } from '../utils/dateUtils';
+import {
+  getIsoWeekString,
+  getMonthYearString,
+  getWeekOfMonth,
+} from '../utils/dateUtils';
 
 export const DEFAULT_APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbznmWyYsTa1PsrsjFSawgtiI8QHEB8fYoRXf2NsuzgG48--BnsWxQf7cylAo7IhrlAPqA/exec';
@@ -26,7 +30,16 @@ export function loadLocalRecords(): SafetyRecord[] {
       return INITIAL_SAFETY_RECORDS;
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : INITIAL_SAFETY_RECORDS;
+    if (!Array.isArray(parsed)) return INITIAL_SAFETY_RECORDS;
+    return parsed.map((item) => ({
+      ...item,
+      weekOfMonth:
+        typeof item.weekOfMonth === 'number' &&
+        item.weekOfMonth >= 1 &&
+        item.weekOfMonth <= 5
+          ? item.weekOfMonth
+          : getWeekOfMonth(item.inspectionDate),
+    }));
   } catch {
     return INITIAL_SAFETY_RECORDS;
   }
@@ -144,6 +157,14 @@ function mapRawRowToRecord(
       pickField(raw, ['inspectionDate', 'Inspection Date', 'date', 'Date'])
     ) || new Date().toISOString().slice(0, 10);
 
+  const rawWom = Number(
+    pickField(raw, ['weekOfMonth', 'Week of Month', 'week_of_month'])
+  );
+  const weekOfMonth =
+    !isNaN(rawWom) && rawWom >= 1 && rawWom <= 5
+      ? rawWom
+      : getWeekOfMonth(inspectionDate);
+
   return {
     id:
       pickField(raw, ['id', 'ID', 'Id', 'recordId']) ||
@@ -151,6 +172,7 @@ function mapRawRowToRecord(
     inspectionDate,
     week:
       pickField(raw, ['week', 'Week']) || getIsoWeekString(inspectionDate),
+    weekOfMonth,
     monthYear:
       pickField(raw, ['monthYear', 'Month-Year', 'month', 'Month']) ||
       getMonthYearString(inspectionDate),

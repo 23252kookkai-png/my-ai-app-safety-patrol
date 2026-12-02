@@ -27,6 +27,7 @@ import {
   formatDisplayDate,
   getIsoWeekString,
   getMonthYearString,
+  getWeekOfMonth,
 } from '../utils/dateUtils';
 import { RiskIndicator, StatusIndicator } from './StatusBadge';
 
@@ -83,6 +84,7 @@ export function RecordDetailModal({
       ...prev,
       inspectionDate,
       week: getIsoWeekString(inspectionDate) || prev.week,
+      weekOfMonth: getWeekOfMonth(inspectionDate),
       monthYear: getMonthYearString(inspectionDate) || prev.monthYear,
     }));
   };
@@ -264,8 +266,8 @@ export function RecordDetailModal({
             </div>
             <div className="text-xs text-slate-500 mt-0.5 font-mono-tabular">
               {t.detailModal.inspectionDatePrefix}{' '}
-              {formatDisplayDate(form.inspectionDate, lang)} · {form.week} ·{' '}
-              {form.monthYear}
+              {formatDisplayDate(form.inspectionDate, lang)} ·{' '}
+              {t.filter.weekOfMonthOption(form.weekOfMonth)} · {form.monthYear}
             </div>
           </div>
 

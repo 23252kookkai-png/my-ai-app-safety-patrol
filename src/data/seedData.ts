@@ -5,6 +5,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-001',
     inspectionDate: '2026-11-04',
     week: '2026-W45',
+    weekOfMonth: 1,
     monthYear: '2026-11',
     area: '1. WH A',
     riskCategory: 'Housekeeping & Walkway',
@@ -24,6 +25,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-002',
     inspectionDate: '2026-11-06',
     week: '2026-W45',
+    weekOfMonth: 1,
     monthYear: '2026-11',
     area: '3. UV',
     riskCategory: 'Chemical & Hazardous Material',
@@ -43,6 +45,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-003',
     inspectionDate: '2026-11-11',
     week: '2026-W46',
+    weekOfMonth: 2,
     monthYear: '2026-11',
     area: '2. ATE',
     riskCategory: 'Machine Guarding',
@@ -62,6 +65,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-004',
     inspectionDate: '2026-11-13',
     week: '2026-W46',
+    weekOfMonth: 2,
     monthYear: '2026-11',
     area: '4. PVC',
     riskCategory: 'Fire & Emergency',
@@ -81,6 +85,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-005',
     inspectionDate: '2026-11-18',
     week: '2026-W47',
+    weekOfMonth: 3,
     monthYear: '2026-11',
     area: '1. WH A',
     riskCategory: 'Housekeeping & Walkway',
@@ -100,6 +105,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-006',
     inspectionDate: '2026-11-19',
     week: '2026-W47',
+    weekOfMonth: 3,
     monthYear: '2026-11',
     area: '2. ATE',
     riskCategory: 'Electrical Safety',
@@ -119,6 +125,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-007',
     inspectionDate: '2026-11-21',
     week: '2026-W47',
+    weekOfMonth: 3,
     monthYear: '2026-11',
     area: '3. UV',
     riskCategory: 'Ergonomics & PPE',
@@ -138,6 +145,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-008',
     inspectionDate: '2026-11-25',
     week: '2026-W48',
+    weekOfMonth: 4,
     monthYear: '2026-11',
     area: '4. PVC',
     riskCategory: 'Machine Guarding',
@@ -157,6 +165,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-009',
     inspectionDate: '2026-11-26',
     week: '2026-W48',
+    weekOfMonth: 4,
     monthYear: '2026-11',
     area: '5. Other',
     riskCategory: 'Fire & Emergency',
@@ -174,8 +183,9 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
   },
   {
     id: 'UC-2026-010',
-    inspectionDate: '2026-11-28',
-    week: '2026-W48',
+    inspectionDate: '2026-11-30',
+    week: '2026-W49',
+    weekOfMonth: 5,
     monthYear: '2026-11',
     area: '1. WH A',
     riskCategory: 'Ergonomics & PPE',
@@ -195,6 +205,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-011',
     inspectionDate: '2026-12-01',
     week: '2026-W49',
+    weekOfMonth: 1,
     monthYear: '2026-12',
     area: '2. ATE',
     riskCategory: 'Electrical Safety',
@@ -214,6 +225,7 @@ export const INITIAL_SAFETY_RECORDS: SafetyRecord[] = [
     id: 'UC-2026-012',
     inspectionDate: '2026-12-01',
     week: '2026-W49',
+    weekOfMonth: 1,
     monthYear: '2026-12',
     area: '5. Other',
     riskCategory: 'Housekeeping & Walkway',
@@ -247,6 +259,7 @@ const HEADERS = [
   'ID',
   'Inspection Date',
   'Week',
+  'Week of Month',
   'Month-Year',
   'Area',
   'Risk Category',
@@ -278,6 +291,15 @@ function getOrCreateSheet_() {
   return sheet;
 }
 
+function computeWeekOfMonth_(dateStr) {
+  if (!dateStr) return 1;
+  const parts = String(dateStr).split('-');
+  if (parts.length !== 3) return 1;
+  const day = parseInt(parts[2], 10);
+  if (isNaN(day)) return 1;
+  return Math.min(5, Math.max(1, Math.ceil(day / 7)));
+}
+
 function doGet(e) {
   try {
     const sheet = getOrCreateSheet_();
@@ -285,26 +307,30 @@ function doGet(e) {
     if (values.length <= 1) {
       return jsonResponse_({ status: 'ok', rows: [] });
     }
-    const headers = values[0];
     const rows = values.slice(1)
       .filter(r => r[0] && String(r[0]).trim() !== '')
-      .map(row => ({
-        id: String(row[0] || ''),
-        inspectionDate: formatCellDate_(row[1]),
-        week: String(row[2] || ''),
-        monthYear: String(row[3] || ''),
-        area: String(row[4] || '5. Other'),
-        riskCategory: String(row[5] || ''),
-        unsafeConditionDetail: String(row[6] || ''),
-        riskLevel: String(row[7] || 'Medium'),
-        assignee: String(row[8] || ''),
-        dueDate: formatCellDate_(row[9]),
-        closedDate: formatCellDate_(row[10]),
-        status: String(row[11] || 'Open'),
-        correctiveActionDetail: String(row[12] || ''),
-        beforeImageUrl: String(row[13] || ''),
-        afterImageUrl: String(row[14] || '')
-      }));
+      .map(row => {
+        const inspDate = formatCellDate_(row[1]);
+        const wom = parseInt(row[3], 10);
+        return {
+          id: String(row[0] || ''),
+          inspectionDate: inspDate,
+          week: String(row[2] || ''),
+          weekOfMonth: (!isNaN(wom) && wom >= 1 && wom <= 5) ? wom : computeWeekOfMonth_(inspDate),
+          monthYear: String(row[4] || ''),
+          area: String(row[5] || '5. Other'),
+          riskCategory: String(row[6] || ''),
+          unsafeConditionDetail: String(row[7] || ''),
+          riskLevel: String(row[8] || 'Medium'),
+          assignee: String(row[9] || ''),
+          dueDate: formatCellDate_(row[10]),
+          closedDate: formatCellDate_(row[11]),
+          status: String(row[12] || 'Open'),
+          correctiveActionDetail: String(row[13] || ''),
+          beforeImageUrl: String(row[14] || ''),
+          afterImageUrl: String(row[15] || '')
+        };
+      });
     return jsonResponse_({ status: 'ok', rows: rows, sheetName: sheet.getName() });
   } catch (err) {
     return jsonResponse_({ status: 'error', message: err.toString() });
@@ -336,11 +362,13 @@ function doPost(e) {
     }
 
     if (action === 'upsert') {
-      const r = payload.record;
+      const r = payload.record || payload;
+      const wom = r.weekOfMonth || computeWeekOfMonth_(r.inspectionDate);
       const rowValues = [
         r.id,
         r.inspectionDate,
         r.week,
+        wom,
         r.monthYear,
         r.area,
         r.riskCategory,

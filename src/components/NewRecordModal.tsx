@@ -17,6 +17,7 @@ import {
   generateNextId,
   getIsoWeekString,
   getMonthYearString,
+  getWeekOfMonth,
 } from '../utils/dateUtils';
 
 interface NewRecordModalProps {
@@ -43,6 +44,7 @@ export function NewRecordModal({
     id: generateNextId(existingRecords),
     inspectionDate: today,
     week: getIsoWeekString(today),
+    weekOfMonth: getWeekOfMonth(today),
     monthYear: getMonthYearString(today),
     area: '1. WH A',
     riskCategory: RISK_CATEGORIES[0],
@@ -66,6 +68,7 @@ export function NewRecordModal({
       ...prev,
       inspectionDate: dateVal,
       week: getIsoWeekString(dateVal) || prev.week,
+      weekOfMonth: getWeekOfMonth(dateVal),
       monthYear: getMonthYearString(dateVal) || prev.monthYear,
     }));
   };
@@ -129,8 +132,8 @@ export function NewRecordModal({
               {t.newModal.title}
             </h2>
             <p className="text-xs text-slate-500 font-mono-tabular mt-0.5">
-              {t.newModal.autoIdPrefix} {form.id} · {form.week} ·{' '}
-              {form.monthYear}
+              {t.newModal.autoIdPrefix} {form.id} ·{' '}
+              {t.filter.weekOfMonthOption(form.weekOfMonth)} · {form.monthYear}
             </p>
           </div>
           <button

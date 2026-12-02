@@ -8,6 +8,18 @@ function getLocaleForLang(lang: Language): string {
 }
 
 /**
+ * Computes Week of Month (1 to 5) from YYYY-MM-DD date string:
+ * Day 1-7 => 1, Day 8-14 => 2, Day 15-21 => 3, Day 22-28 => 4, Day 29-31 => 5
+ */
+export function getWeekOfMonth(dateStr: string): number {
+  if (!dateStr) return 1;
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3 || isNaN(parts[2])) return 1;
+  const day = parts[2];
+  return Math.min(5, Math.max(1, Math.ceil(day / 7)));
+}
+
+/**
  * Computes ISO week string (e.g. "2026-W48") from YYYY-MM-DD date string.
  */
 export function getIsoWeekString(dateStr: string): string {
@@ -109,6 +121,7 @@ export const SHEET_COLUMNS = [
   'ID',
   'Inspection Date',
   'Week',
+  'Week of Month',
   'Month-Year',
   'Area',
   'Risk Category',
@@ -124,7 +137,7 @@ export const SHEET_COLUMNS = [
 ] as const;
 
 export function recordsToCsv(records: SafetyRecord[]): string {
-  const escape = (val: string) => {
+  const escape = (val: string | number) => {
     const s = String(val ?? '');
     if (s.includes('"') || s.includes(',') || s.includes('\n')) {
       return `"${s.replace(/"/g, '""')}"`;
@@ -137,6 +150,7 @@ export function recordsToCsv(records: SafetyRecord[]): string {
       r.id,
       r.inspectionDate,
       r.week,
+      r.weekOfMonth,
       r.monthYear,
       r.area,
       r.riskCategory,

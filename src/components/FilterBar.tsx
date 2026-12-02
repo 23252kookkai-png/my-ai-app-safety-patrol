@@ -6,13 +6,13 @@ import {
   RISK_LEVELS,
   SAFETY_AREAS,
   TimeViewMode,
+  WEEKS_OF_MONTH,
 } from '../types/safety';
 import { formatMonthYearLabel } from '../utils/dateUtils';
 
 interface FilterBarProps {
   filters: FilterState;
   onChange: (next: FilterState) => void;
-  availableWeeks: string[];
   availableMonths: string[];
   onReset: () => void;
   totalMatching: number;
@@ -23,7 +23,6 @@ interface FilterBarProps {
 export function FilterBar({
   filters,
   onChange,
-  availableWeeks,
   availableMonths,
   onReset,
   totalMatching,
@@ -34,21 +33,23 @@ export function FilterBar({
     onChange({
       ...filters,
       timeMode,
-      selectedWeek:
-        timeMode === 'weekly' && filters.selectedWeek === 'ALL' && availableWeeks[0]
-          ? availableWeeks[0]
-          : filters.selectedWeek,
       selectedMonth:
         timeMode === 'monthly' &&
         filters.selectedMonth === 'ALL' &&
         availableMonths[0]
           ? availableMonths[0]
-          : filters.selectedMonth,
+          : timeMode === 'all'
+            ? 'ALL'
+            : filters.selectedMonth,
+      selectedWeekOfMonth:
+        timeMode === 'all' ? 'ALL' : filters.selectedWeekOfMonth,
     });
   };
 
   const hasActiveFilters =
     filters.timeMode !== 'all' ||
+    filters.selectedMonth !== 'ALL' ||
+    filters.selectedWeekOfMonth !== 'ALL' ||
     filters.area !== 'ALL' ||
     filters.status !== 'ALL' ||
     filters.riskLevel !== 'ALL' ||
@@ -84,38 +85,48 @@ export function FilterBar({
             ))}
           </div>
 
-          {filters.timeMode === 'weekly' && (
-            <select
-              value={filters.selectedWeek}
-              onChange={(e) =>
-                onChange({ ...filters, selectedWeek: e.target.value })
-              }
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 font-mono-tabular focus:outline-none focus:ring-2 focus:ring-blue-600"
-            >
-              <option value="ALL">{t.filter.allWeeks}</option>
-              {availableWeeks.map((w) => (
-                <option key={w} value={w}>
-                  {t.filter.weekPrefix} {w}
-                </option>
-              ))}
-            </select>
-          )}
+          {filters.timeMode !== 'all' && (
+            <>
+              <select
+                aria-label={t.filter.allMonths}
+                value={filters.selectedMonth}
+                onChange={(e) =>
+                  onChange({ ...filters, selectedMonth: e.target.value })
+                }
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="ALL">{t.filter.allMonths}</option>
+                {availableMonths.map((m) => (
+                  <option key={m} value={m}>
+                    {formatMonthYearLabel(m, lang)} ({m})
+                  </option>
+                ))}
+              </select>
 
-          {filters.timeMode === 'monthly' && (
-            <select
-              value={filters.selectedMonth}
-              onChange={(e) =>
-                onChange({ ...filters, selectedMonth: e.target.value })
-              }
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-            >
-              <option value="ALL">{t.filter.allMonths}</option>
-              {availableMonths.map((m) => (
-                <option key={m} value={m}>
-                  {formatMonthYearLabel(m, lang)} ({m})
-                </option>
-              ))}
-            </select>
+              <select
+                aria-label={t.filter.allWeeks}
+                value={
+                  filters.selectedWeekOfMonth === 'ALL'
+                    ? 'ALL'
+                    : String(filters.selectedWeekOfMonth)
+                }
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onChange({
+                    ...filters,
+                    selectedWeekOfMonth: val === 'ALL' ? 'ALL' : Number(val),
+                  });
+                }}
+                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="ALL">{t.filter.allWeeks}</option>
+                {WEEKS_OF_MONTH.map((w) => (
+                  <option key={w} value={String(w)}>
+                    {t.filter.weekOfMonthOption(w)}
+                  </option>
+                ))}
+              </select>
+            </>
           )}
         </div>
 

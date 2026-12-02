@@ -45,10 +45,13 @@ export const RISK_CATEGORIES: RiskCategory[] = [
   'Other',
 ];
 
+export const WEEKS_OF_MONTH = [1, 2, 3, 4, 5] as const;
+
 export interface SafetyRecord {
   id: string;
   inspectionDate: string; // YYYY-MM-DD
   week: string; // YYYY-Www e.g. 2026-W48
+  weekOfMonth: number; // 1 to 5 (Day 1-7 => 1, 8-14 => 2, 15-21 => 3, 22-28 => 4, 29-31 => 5)
   monthYear: string; // YYYY-MM e.g. 2026-11
   area: SafetyArea;
   riskCategory: string;
@@ -77,7 +80,7 @@ export type SortDirection = 'asc' | 'desc';
 
 export interface FilterState {
   timeMode: TimeViewMode;
-  selectedWeek: string; // 'ALL' or '2026-W48'
+  selectedWeekOfMonth: 'ALL' | number; // 'ALL' or 1..5
   selectedMonth: string; // 'ALL' or '2026-11'
   area: 'ALL' | SafetyArea;
   status: 'ALL' | ActionStatus;

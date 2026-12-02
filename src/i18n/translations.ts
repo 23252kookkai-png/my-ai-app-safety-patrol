@@ -72,6 +72,7 @@ export interface TranslationDict {
     weekly: string;
     monthly: string;
     allWeeks: string;
+    weekOfMonthOption: (n: number) => string;
     weekPrefix: string;
     allMonths: string;
     allAreas: string;
@@ -305,6 +306,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       weekly: 'รายสัปดาห์ (Weekly)',
       monthly: 'รายเดือน (Monthly)',
       allWeeks: 'ทุกสัปดาห์',
+      weekOfMonthOption: (n) => `สัปดาห์ที่ ${n}`,
       weekPrefix: 'สัปดาห์',
       allMonths: 'ทุกเดือน',
       allAreas: 'ทุกพื้นที่',
@@ -481,9 +483,9 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       scriptTitle: 'โค้ด Google Apps Script (Code.gs)',
       copiedCode: 'คัดลอกโค้ดแล้ว',
       copyCode: 'คัดลอกโค้ด Apps Script',
-      schemaTitle: 'โครงสร้างคอลัมน์มาตรฐานใน Google Sheets (15 คอลัมน์)',
+      schemaTitle: 'โครงสร้างคอลัมน์มาตรฐานใน Google Sheets (16 คอลัมน์)',
       schemaSubtitle:
-        'เรียงลำดับคอลัมน์ A ถึง O เพื่อให้ระบบอ่าน-เขียนข้อมูลได้ถูกต้อง',
+        'เรียงลำดับคอลัมน์ A ถึง P เพื่อให้ระบบอ่าน-เขียนข้อมูลได้ถูกต้อง',
       copiedHeaders: 'คัดลอกหัวตารางแล้ว',
       copyHeaders: 'คัดลอกหัวตาราง (วางที่เซลล์ A1)',
       colLetter: 'คอลัมน์',
@@ -494,6 +496,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         { col: 'ID', desc: 'รหัสรายการเฉพาะ (Primary Key)', example: 'UC-2026-001' },
         { col: 'Inspection Date', desc: 'วันที่ตรวจพบ (YYYY-MM-DD)', example: '2026-12-01' },
         { col: 'Week', desc: 'สัปดาห์ที่ตรวจ (ISO Week)', example: '2026-W49' },
+        { col: 'Week of Month', desc: 'สัปดาห์ของเดือน (1–5)', example: '1' },
         { col: 'Month-Year', desc: 'เดือน-ปี สำหรับสรุปรายเดือน', example: '2026-12' },
         {
           col: 'Area',
@@ -612,6 +615,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       weekly: '按周查看 (Weekly)',
       monthly: '按月查看 (Monthly)',
       allWeeks: '全部周次',
+      weekOfMonthOption: (n) => `第 ${n} 周`,
       weekPrefix: '第',
       allMonths: '全部月份',
       allAreas: '全部区域',
@@ -777,8 +781,8 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       scriptTitle: 'Google Apps Script 后端代码 (Code.gs)',
       copiedCode: '已复制代码',
       copyCode: '复制 Apps Script 代码',
-      schemaTitle: 'Google Sheets 标准列结构说明（共 15 列）',
-      schemaSubtitle: '请按 A 至 O 列顺序排列，以确保系统正常读写数据',
+      schemaTitle: 'Google Sheets 标准列结构说明（共 16 列）',
+      schemaSubtitle: '请按 A 至 P 列顺序排列，以确保系统正常读写数据',
       copiedHeaders: '已复制表头',
       copyHeaders: '复制表头（粘贴至 A1 单元格）',
       colLetter: '列号',
@@ -789,6 +793,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         { col: 'ID', desc: '唯一记录编号（主键）', example: 'UC-2026-001' },
         { col: 'Inspection Date', desc: '检查发现日期 (YYYY-MM-DD)', example: '2026-12-01' },
         { col: 'Week', desc: '检查周次 (ISO Week)', example: '2026-W49' },
+        { col: 'Week of Month', desc: '当月第几周 (1–5)', example: '1' },
         { col: 'Month-Year', desc: '年月汇总字段', example: '2026-12' },
         {
           col: 'Area',
@@ -887,6 +892,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       weekly: 'အပတ်စဉ် (Weekly)',
       monthly: 'လစဉ် (Monthly)',
       allWeeks: 'အပတ်အားလုံး',
+      weekOfMonthOption: (n) => `အပတ် ${n}`,
       weekPrefix: 'အပတ်',
       allMonths: 'လအားလုံး',
       allAreas: 'နေရာအားလုံး',
@@ -1062,9 +1068,9 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       scriptTitle: 'Google Apps Script ကုဒ် (Code.gs)',
       copiedCode: 'ကုဒ်ကူးယူပြီးပါပြီ',
       copyCode: 'Apps Script ကုဒ် ကူးယူရန်',
-      schemaTitle: 'Google Sheets စံသတ်မှတ် ကော်လံ ၁၅ ခု ဖွဲ့စည်းပုံ',
+      schemaTitle: 'Google Sheets စံသတ်မှတ် ကော်လံ ၁၆ ခု ဖွဲ့စည်းပုံ',
       schemaSubtitle:
-        'စနစ်မှ မှန်ကန်စွာ ဖတ်ရှုရေးသားနိုင်ရန် ကော်လံ A မှ O အထိ အစဉ်လိုက်ထားရှိပါ',
+        'စနစ်မှ မှန်ကန်စွာ ဖတ်ရှုရေးသားနိုင်ရန် ကော်လံ A မှ P အထိ အစဉ်လိုက်ထားရှိပါ',
       copiedHeaders: 'ခေါင်းစဉ်များ ကူးယူပြီးပါပြီ',
       copyHeaders: 'ကော်လံခေါင်းစဉ် ကူးယူရန် (A1 တွင် Paste လုပ်ပါ)',
       colLetter: 'ကော်လံ',
@@ -1075,6 +1081,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         { col: 'ID', desc: 'စာရင်းအမှတ် (Primary Key)', example: 'UC-2026-001' },
         { col: 'Inspection Date', desc: 'စစ်ဆေးတွေ့ရှိရက် (YYYY-MM-DD)', example: '2026-12-01' },
         { col: 'Week', desc: 'စစ်ဆေးသည့်အပတ် (ISO Week)', example: '2026-W49' },
+        { col: 'Week of Month', desc: 'လအတွင်း အပတ်စဉ် (1–5)', example: '1' },
         { col: 'Month-Year', desc: 'လ-နှစ် စာရင်းချုပ်', example: '2026-12' },
         {
           col: 'Area',
