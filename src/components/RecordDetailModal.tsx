@@ -1,0 +1,687 @@
+import { ChangeEvent, useState } from 'react';
+import {
+  Camera,
+  Check,
+  ImageOff,
+  Loader2,
+  Maximize2,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import { Language, TranslationDict } from '../i18n/translations';
+import {
+  ACTION_STATUSES,
+  ActionStatus,
+  RISK_CATEGORIES,
+  RISK_LEVELS,
+  SAFETY_AREAS,
+  SafetyRecord,
+  SheetConnectionConfig,
+} from '../types/safety';
+import {
+  compressImageFile,
+  uploadImageToAppsScript,
+} from '../services/sheetsService';
+import {
+  formatDisplayDate,
+  getIsoWeekString,
+  getMonthYearString,
+} from '../utils/dateUtils';
+import { RiskIndicator, StatusIndicator } from './StatusBadge';
+
+interface RecordDetailModalProps {
+  record: SafetyRecord;
+  connectionConfig: SheetConnectionConfig;
+  onClose: () => void;
+  onSave: (updated: SafetyRecord) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+  lang: Language;
+  t: TranslationDict;
+}
+
+export function RecordDetailModal({
+  record,
+  connectionConfig,
+  onClose,
+  onSave,
+  onDelete,
+  lang,
+  t,
+}: RecordDetailModalProps) {
+  const [form, setForm] = useState<SafetyRecord>({ ...record });
+  const [saving, setSaving] = useState(false);
+  const [uploadingSide, setUploadingSide] = useState<'before' | 'after' | null>(
+    null
+  );
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [lightboxMode, setLightboxMode] = useState<
+    null | 'before' | 'after' | 'compare'
+  >(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [brokenImages, setBrokenImages] = useState<{
+    before: boolean;
+    after: boolean;
+  }>({ before: false, after: false });
+
+  const handleStatusChange = (status: ActionStatus) => {
+    const today = new Date().toISOString().slice(0, 10);
+    setForm((prev) => ({
+      ...prev,
+      status,
+      closedDate:
+        status === 'Completed'
+          ? prev.closedDate || today
+          : status === 'Open' || status === 'In Progress'
+            ? ''
+            : prev.closedDate,
+    }));
+  };
+
+  const handleDateChange = (inspectionDate: string) => {
+    setForm((prev) => ({
+      ...prev,
+      inspectionDate,
+      week: getIsoWeekString(inspectionDate) || prev.week,
+      monthYear: getMonthYearString(inspectionDate) || prev.monthYear,
+    }));
+  };
+
+  const handlePhotoUpload = async (
+    e: ChangeEvent<HTMLInputElement>,
+    side: 'before' | 'after'
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError(null);
+    setUploadingSide(side);
+    try {
+      const compressed = await compressImageFile(file);
+      let finalUrl = compressed.dataUrl;
+
+      if (
+        connectionConfig.mode === 'apps_script' &&
+        connectionConfig.webAppUrl.trim()
+      ) {
+        finalUrl = await uploadImageToAppsScript(
+          connectionConfig.webAppUrl,
+          `${form.id}_${side}_${compressed.fileName}`,
+          compressed.mimeType,
+          compressed.dataUrl
+        );
+      }
+
+      setForm((prev) => ({
+        ...prev,
+        beforeImageUrl: side === 'before' ? finalUrl : prev.beforeImageUrl,
+        afterImageUrl: side === 'after' ? finalUrl : prev.afterImageUrl,
+      }));
+      setBrokenImages((prev) => ({ ...prev, [side]: false }));
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Upload failed'
+      );
+    } finally {
+      setUploadingSide(null);
+      e.target.value = '';
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setUploadError(null);
+    try {
+      await onSave(form);
+      onClose();
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Save failed'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const renderPhotoCard = (
+    side: 'before' | 'after',
+    title: string,
+    subtitle: string,
+    url: string
+  ) => {
+    const isUploading = uploadingSide === side;
+    const isBroken = brokenImages[side];
+
+    return (
+      <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 flex flex-col">
+        <div className="px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-slate-900">{title}</div>
+            <div className="text-[11px] text-slate-500">{subtitle}</div>
+          </div>
+          {url && !isBroken && (
+            <button
+              type="button"
+              onClick={() => setLightboxMode(side)}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-100 shrink-0"
+            >
+              <Maximize2 className="h-3 w-3" />
+              {t.detailModal.zoomImage}
+            </button>
+          )}
+        </div>
+
+        <div className="relative aspect-4/3 w-full bg-slate-100 flex items-center justify-center overflow-hidden">
+          {isUploading ? (
+            <div className="flex flex-col items-center gap-2 text-xs text-slate-600">
+              <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+              <span>{t.detailModal.uploadingImage}</span>
+            </div>
+          ) : url && !isBroken ? (
+            <img
+              src={url}
+              alt={`${title} - ${form.id}`}
+              referrerPolicy="no-referrer"
+              onError={() =>
+                setBrokenImages((prev) => ({ ...prev, [side]: true }))
+              }
+              onClick={() => setLightboxMode(side)}
+              className="h-full w-full object-cover cursor-zoom-in hover:scale-[1.01] transition-transform"
+            />
+          ) : (
+            <div className="p-6 text-center space-y-1.5">
+              {isBroken ? (
+                <ImageOff className="h-7 w-7 text-slate-400 mx-auto" />
+              ) : (
+                <Camera className="h-7 w-7 text-slate-300 mx-auto" />
+              )}
+              <div className="text-xs font-medium text-slate-500">
+                {isBroken ? t.detailModal.brokenImage : t.detailModal.noImage}
+              </div>
+              <div className="text-[11px] text-slate-400">
+                {t.detailModal.uploadOrPasteHint}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="p-3 bg-white border-t border-slate-200 space-y-2">
+          <div className="flex items-center gap-2">
+            <label className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-700 cursor-pointer transition-colors shrink-0">
+              <Upload className="h-3.5 w-3.5" />
+              <span>{t.detailModal.uploadBtn}</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handlePhotoUpload(e, side)}
+                className="sr-only"
+              />
+            </label>
+            <input
+              type="url"
+              value={url}
+              onChange={(e) => {
+                const val = e.target.value;
+                setBrokenImages((prev) => ({ ...prev, [side]: false }));
+                setForm((prev) => ({
+                  ...prev,
+                  beforeImageUrl: side === 'before' ? val : prev.beforeImageUrl,
+                  afterImageUrl: side === 'after' ? val : prev.afterImageUrl,
+                }));
+              }}
+              placeholder={t.detailModal.urlPlaceholder}
+              className="flex-1 min-w-0 h-8 rounded-lg border border-slate-200 px-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/50 backdrop-blur-[1px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-record-title"
+    >
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-white">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2
+                id="modal-record-title"
+                className="text-base font-bold font-mono-tabular text-slate-900"
+              >
+                {form.id}
+              </h2>
+              <span className="text-slate-300">·</span>
+              <span className="text-sm font-semibold text-slate-700">
+                {form.area}
+              </span>
+              <StatusIndicator status={form.status} t={t} />
+              <RiskIndicator level={form.riskLevel} t={t} />
+            </div>
+            <div className="text-xs text-slate-500 mt-0.5 font-mono-tabular">
+              {t.detailModal.inspectionDatePrefix}{' '}
+              {formatDisplayDate(form.inspectionDate, lang)} · {form.week} ·{' '}
+              {form.monthYear}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {form.beforeImageUrl && form.afterImageUrl && (
+              <button
+                type="button"
+                onClick={() => setLightboxMode('compare')}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+                {t.detailModal.fullscreenCompare}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.detailModal.closeModal}
+              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 overflow-y-auto p-5 space-y-6"
+        >
+          {uploadError && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-800">
+              {uploadError}
+            </div>
+          )}
+
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="text-sm font-semibold text-slate-900">
+                {t.detailModal.photoSectionTitle}
+              </h3>
+              <span className="text-[11px] text-slate-500">
+                {connectionConfig.mode === 'apps_script' &&
+                connectionConfig.webAppUrl
+                  ? t.detailModal.driveAutoNote
+                  : t.detailModal.zoomHint}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {renderPhotoCard(
+                'before',
+                t.detailModal.beforeTitle,
+                t.detailModal.beforeSubtitle,
+                form.beforeImageUrl
+              )}
+              {renderPhotoCard(
+                'after',
+                t.detailModal.afterTitle,
+                t.detailModal.afterSubtitle,
+                form.afterImageUrl
+              )}
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldStatus}
+              </label>
+              <select
+                value={form.status}
+                onChange={(e) =>
+                  handleStatusChange(e.target.value as ActionStatus)
+                }
+                className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                {ACTION_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {t.statusLabels[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldRiskLevel}
+              </label>
+              <select
+                value={form.riskLevel}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    riskLevel: e.target.value as SafetyRecord['riskLevel'],
+                  })
+                }
+                className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                {RISK_LEVELS.map((r) => (
+                  <option key={r} value={r}>
+                    {t.riskLabels[r]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldArea}
+              </label>
+              <select
+                value={form.area}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    area: e.target.value as SafetyRecord['area'],
+                  })
+                }
+                className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                {SAFETY_AREAS.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldRiskCategory}
+              </label>
+              <select
+                value={form.riskCategory}
+                onChange={(e) =>
+                  setForm({ ...form, riskCategory: e.target.value })
+                }
+                className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                {RISK_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {t.categoryLabels[c] || c}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldAssignee}
+              </label>
+              <input
+                type="text"
+                value={form.assignee}
+                onChange={(e) => setForm({ ...form, assignee: e.target.value })}
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldInspectionDate}
+              </label>
+              <input
+                type="date"
+                value={form.inspectionDate}
+                onChange={(e) => handleDateChange(e.target.value)}
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldDueDate}
+              </label>
+              <input
+                type="date"
+                value={form.dueDate}
+                onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldClosedDate}
+              </label>
+              <input
+                type="date"
+                value={form.closedDate}
+                onChange={(e) =>
+                  setForm({ ...form, closedDate: e.target.value })
+                }
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldUnsafeDetail}
+              </label>
+              <textarea
+                rows={2}
+                value={form.unsafeConditionDetail}
+                onChange={(e) =>
+                  setForm({ ...form, unsafeConditionDetail: e.target.value })
+                }
+                className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                required
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.detailModal.fieldCorrectiveDetail}
+              </label>
+              <textarea
+                rows={2}
+                value={form.correctiveActionDetail}
+                onChange={(e) =>
+                  setForm({ ...form, correctiveActionDetail: e.target.value })
+                }
+                placeholder={t.detailModal.correctivePlaceholder}
+                className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              {!confirmDelete ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 text-xs font-medium text-red-700 hover:bg-red-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {t.detailModal.deleteBtn}
+                </button>
+              ) : (
+                <div className="inline-flex items-center gap-2">
+                  <span className="text-xs font-medium text-red-700">
+                    {t.detailModal.confirmDeletePrompt(form.id)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setSaving(true);
+                      await onDelete(form.id);
+                      onClose();
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-red-600 text-xs font-medium text-white hover:bg-red-700"
+                  >
+                    {t.detailModal.confirmDeleteBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  >
+                    {t.detailModal.cancelBtn}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                {t.detailModal.cancelBtn}
+              </button>
+              <button
+                type="submit"
+                disabled={saving || uploadingSide !== null}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-slate-900 text-xs sm:text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                {saving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Check className="h-4 w-4" />
+                )}
+                <span>
+                  {connectionConfig.mode === 'apps_script' &&
+                  connectionConfig.webAppUrl
+                    ? t.detailModal.saveAndSync
+                    : t.detailModal.saveBtn}
+                </span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      {lightboxMode && (
+        <div
+          className="fixed inset-0 z-60 bg-slate-950/92 flex flex-col p-4 sm:p-6"
+          onClick={() => setLightboxMode(null)}
+        >
+          <div
+            className="flex items-center justify-between text-white pb-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <span className="font-mono-tabular font-bold text-sm">
+                {form.id}
+              </span>
+              <span className="text-slate-400">·</span>
+              <span className="text-sm text-slate-200">{form.area}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {form.beforeImageUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxMode('before')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
+                    lightboxMode === 'before'
+                      ? 'bg-white text-slate-900'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  Before
+                </button>
+              )}
+              {form.afterImageUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxMode('after')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
+                    lightboxMode === 'after'
+                      ? 'bg-white text-slate-900'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  After
+                </button>
+              )}
+              {form.beforeImageUrl && form.afterImageUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxMode('compare')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
+                    lightboxMode === 'compare'
+                      ? 'bg-white text-slate-900'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  {t.detailModal.compareSideBySide}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setLightboxMode(null)}
+                aria-label={t.detailModal.closeLightbox}
+                className="ml-2 p-2 rounded-lg bg-white/10 text-white hover:bg-white/20"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            className="flex-1 min-h-0 flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {lightboxMode === 'compare' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-6xl max-h-full">
+                <div className="flex flex-col items-center gap-2 min-h-0">
+                  <span className="text-xs font-semibold text-amber-300">
+                    {t.detailModal.beforeBadge}
+                  </span>
+                  <img
+                    src={form.beforeImageUrl}
+                    alt={`Before ${form.id}`}
+                    referrerPolicy="no-referrer"
+                    className="max-h-[72vh] w-full object-contain rounded-lg border border-white/10 bg-black/40"
+                  />
+                </div>
+                <div className="flex flex-col items-center gap-2 min-h-0">
+                  <span className="text-xs font-semibold text-emerald-300">
+                    {t.detailModal.afterBadge}
+                  </span>
+                  <img
+                    src={form.afterImageUrl}
+                    alt={`After ${form.id}`}
+                    referrerPolicy="no-referrer"
+                    className="max-h-[72vh] w-full object-contain rounded-lg border border-white/10 bg-black/40"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-3 max-w-5xl max-h-full">
+                <span className="text-xs font-semibold text-slate-300">
+                  {lightboxMode === 'before'
+                    ? t.detailModal.beforeBadge
+                    : t.detailModal.afterBadge}
+                </span>
+                <img
+                  src={
+                    lightboxMode === 'before'
+                      ? form.beforeImageUrl
+                      : form.afterImageUrl
+                  }
+                  alt={`${lightboxMode} ${form.id}`}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[76vh] max-w-full object-contain rounded-lg border border-white/10"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

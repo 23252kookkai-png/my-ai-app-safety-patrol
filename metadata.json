@@ -1,0 +1,6 @@
+{
+  "name": "SafeTrack EHS — Unsafe Condition & Corrective Action Dashboard",
+  "description": "ระบบแดชบอร์ดติดตามผลการตรวจสอบสภาพความไม่ปลอดภัย (Unsafe Condition) และการดำเนินการแก้ไข (Corrective Action) เชื่อมต่อฐานข้อมูล Google Sheets",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
