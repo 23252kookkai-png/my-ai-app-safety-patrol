@@ -34,3 +34,41 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table.print-table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  table.print-table thead {
+    display: table-header-group;
+  }
+
+  table.print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+

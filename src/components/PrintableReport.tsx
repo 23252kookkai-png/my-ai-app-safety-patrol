@@ -1,0 +1,319 @@
+import { useMemo } from 'react';
+import { Language, TranslationDict } from '../i18n/translations';
+import { AuthUser, PrintFilterConfig, SafetyRecord } from '../types/safety';
+import { formatDisplayDate, formatMonthYearLabel } from '../utils/dateUtils';
+import { filterRecordsForPrint } from './PrintReportModal';
+
+interface PrintableReportProps {
+  records: SafetyRecord[];
+  config: PrintFilterConfig;
+  currentUser: AuthUser | null;
+  lang: Language;
+  t: TranslationDict;
+}
+
+export function PrintableReport({
+  records,
+  config,
+  currentUser,
+  lang,
+  t,
+}: PrintableReportProps) {
+  const reportRows = useMemo(
+    () => filterRecordsForPrint(records, config),
+    [records, config]
+  );
+
+  const summary = useMemo(() => {
+    const total = reportRows.length;
+    const completed = reportRows.filter((r) => r.status === 'Completed').length;
+    const pending = total - completed;
+    const closureRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return { total, completed, pending, closureRate };
+  }, [reportRows]);
+
+  const periodDescription = useMemo(() => {
+    if (config.timeMode === 'all') return t.printModal.timeAll;
+    const monthPart =
+      config.selectedMonth === 'ALL'
+        ? t.filter.allMonths
+        : formatMonthYearLabel(config.selectedMonth, lang);
+    if (config.timeMode === 'monthly') return monthPart;
+    const weekPart =
+      config.selectedWeekOfMonth === 'ALL'
+        ? t.filter.allWeeks
+        : t.filter.weekOfMonthOption(config.selectedWeekOfMonth);
+    return `${monthPart} · ${weekPart}`;
+  }, [config, lang, t]);
+
+  const statusDescription =
+    config.statusScope === 'UNRESOLVED'
+      ? t.printModal.statusUnresolved
+      : config.statusScope === 'COMPLETED'
+        ? t.printModal.statusCompleted
+        : t.printModal.statusAll;
+
+  const areaDescription =
+    config.area === 'ALL' ? t.filter.allAreas : config.area;
+
+  const localeStr = lang === 'ch' ? 'zh-CN' : lang === 'mm' ? 'my-MM' : 'th-TH';
+
+  const statusBadgeStyle = (status: SafetyRecord['status']) => {
+    switch (status) {
+      case 'Completed':
+        return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+      case 'Overdue':
+        return 'bg-red-50 text-red-800 border-red-300';
+      case 'In Progress':
+        return 'bg-blue-50 text-blue-800 border-blue-300';
+      default:
+        return 'bg-amber-50 text-amber-800 border-amber-300';
+    }
+  };
+
+  return (
+    <section
+      aria-label={t.printReport.reportTitle}
+      className="hidden print:block bg-white text-slate-900 w-full text-[11px] leading-snug"
+    >
+      {/* Header Banner */}
+      <div className="border-b-2 border-slate-900 pb-3 mb-3 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-base font-bold text-slate-900">
+            {t.printReport.reportTitle}
+          </h1>
+          <p className="text-[11px] text-slate-600 mt-0.5">
+            {t.printReport.reportSubtitle}
+          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[10px] text-slate-700">
+            <span>
+              <strong>{t.printReport.criteriaPeriodLabel}</strong>{' '}
+              {periodDescription}
+            </span>
+            <span>
+              <strong>{t.printReport.criteriaStatusLabel}</strong>{' '}
+              {statusDescription}
+            </span>
+            <span>
+              <strong>{t.printReport.criteriaAreaLabel}</strong>{' '}
+              {areaDescription}
+            </span>
+          </div>
+        </div>
+
+        <div className="text-right text-[10px] text-slate-600 shrink-0 space-y-0.5">
+          <div>
+            <strong>{t.printReport.generatedAtLabel}</strong>{' '}
+            <span className="font-mono-tabular">
+              {new Date().toLocaleString(localeStr)}
+            </span>
+          </div>
+          <div>
+            <strong>{t.printReport.printedByLabel}</strong>{' '}
+            {currentUser?.name || 'EHS Inspector'}
+          </div>
+        </div>
+      </div>
+
+      {/* Summary KPI Strip */}
+      <div className="grid grid-cols-4 gap-2.5 mb-3 print-avoid-break">
+        <div className="border border-slate-300 rounded px-3 py-2 bg-slate-50">
+          <div className="text-[10px] text-slate-600">
+            {t.printReport.summaryTotal}
+          </div>
+          <div className="text-base font-bold text-slate-900 font-mono-tabular">
+            {summary.total}
+          </div>
+        </div>
+        <div className="border border-emerald-300 rounded px-3 py-2 bg-emerald-50/70">
+          <div className="text-[10px] text-emerald-800">
+            {t.printReport.summaryCompleted}
+          </div>
+          <div className="text-base font-bold text-emerald-900 font-mono-tabular">
+            {summary.completed}
+          </div>
+        </div>
+        <div className="border border-amber-300 rounded px-3 py-2 bg-amber-50/70">
+          <div className="text-[10px] text-amber-800">
+            {t.printReport.summaryPending}
+          </div>
+          <div className="text-base font-bold text-amber-900 font-mono-tabular">
+            {summary.pending}
+          </div>
+        </div>
+        <div className="border border-slate-300 rounded px-3 py-2 bg-slate-50">
+          <div className="text-[10px] text-slate-600">
+            {t.printReport.summaryClosureRate}
+          </div>
+          <div className="text-base font-bold text-slate-900 font-mono-tabular">
+            {summary.closureRate}%
+          </div>
+        </div>
+      </div>
+
+      {/* Inspection Data Table with Before / After Thumbnails */}
+      {reportRows.length === 0 ? (
+        <div className="border border-slate-300 rounded py-8 text-center text-slate-500">
+          {t.printReport.emptyRows}
+        </div>
+      ) : (
+        <table className="print-table border border-slate-300 text-[10px]">
+          <thead>
+            <tr className="bg-slate-900 text-white">
+              <th className="border border-slate-300 px-2 py-1.5 text-left w-[12%]">
+                {t.printReport.colIdDate}
+              </th>
+              <th className="border border-slate-300 px-2 py-1.5 text-left w-[12%]">
+                {t.printReport.colAreaRisk}
+              </th>
+              <th className="border border-slate-300 px-2 py-1.5 text-left w-[36%]">
+                {t.printReport.colConditionAction}
+              </th>
+              <th className="border border-slate-300 px-2 py-1.5 text-left w-[16%]">
+                {t.printReport.colOwnerStatus}
+              </th>
+              <th className="border border-slate-300 px-2 py-1.5 text-center w-[24%]">
+                {t.printReport.colBeforeAfter}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {reportRows.map((record) => (
+              <tr key={record.id} className="align-top">
+                <td className="border border-slate-300 px-2 py-1.5">
+                  <div className="font-mono-tabular font-bold text-slate-900">
+                    {record.id}
+                  </div>
+                  <div className="text-slate-600 font-mono-tabular mt-0.5">
+                    {formatDisplayDate(record.inspectionDate, lang)}
+                  </div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">
+                    {t.filter.weekOfMonthOption(record.weekOfMonth)}
+                  </div>
+                </td>
+
+                <td className="border border-slate-300 px-2 py-1.5">
+                  <div className="font-semibold text-slate-900">
+                    {record.area}
+                  </div>
+                  <div className="text-slate-600 mt-0.5">
+                    {t.riskLabels[record.riskLevel]}
+                  </div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">
+                    {t.categoryLabels[record.riskCategory] || record.riskCategory}
+                  </div>
+                </td>
+
+                <td className="border border-slate-300 px-2 py-1.5 space-y-1">
+                  <div className="text-slate-900 font-medium">
+                    {record.unsafeConditionDetail || '—'}
+                  </div>
+                  {record.correctiveActionDetail && (
+                    <div className="text-slate-600 pt-1 border-t border-slate-200">
+                      <span className="font-semibold text-slate-700">
+                        {t.table.actionLabel}{' '}
+                      </span>
+                      {record.correctiveActionDetail}
+                    </div>
+                  )}
+                </td>
+
+                <td className="border border-slate-300 px-2 py-1.5 space-y-1">
+                  <div className="font-medium text-slate-900">
+                    {record.assignee || '—'}
+                  </div>
+                  <div className="text-slate-600 font-mono-tabular text-[9px]">
+                    {t.table.colDueDate}:{' '}
+                    {formatDisplayDate(record.dueDate, lang)}
+                  </div>
+                  {record.closedDate && (
+                    <div className="text-emerald-700 font-mono-tabular text-[9px]">
+                      {t.table.closedPrefix}{' '}
+                      {formatDisplayDate(record.closedDate, lang)}
+                    </div>
+                  )}
+                  <div className="pt-0.5">
+                    <span
+                      className={`inline-block rounded border px-1.5 py-0.5 text-[9px] font-semibold ${statusBadgeStyle(
+                        record.status
+                      )}`}
+                    >
+                      {t.statusLabels[record.status]}
+                    </span>
+                  </div>
+                </td>
+
+                <td className="border border-slate-300 px-2 py-1.5">
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <div className="border border-slate-200 rounded bg-slate-50 p-1 text-center">
+                      <div className="text-[8px] font-semibold text-slate-500 uppercase mb-0.5">
+                        {t.printReport.beforeTag}
+                      </div>
+                      {record.beforeImageUrl ? (
+                        <img
+                          src={record.beforeImageUrl}
+                          alt={`${record.id} Before`}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-14 object-cover rounded border border-slate-200 bg-white"
+                        />
+                      ) : (
+                        <div className="w-full h-14 flex items-center justify-center text-[9px] text-slate-400">
+                          {t.printReport.noPhoto}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="border border-slate-200 rounded bg-slate-50 p-1 text-center">
+                      <div className="text-[8px] font-semibold text-slate-500 uppercase mb-0.5">
+                        {t.printReport.afterTag}
+                      </div>
+                      {record.afterImageUrl ? (
+                        <img
+                          src={record.afterImageUrl}
+                          alt={`${record.id} After`}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-14 object-cover rounded border border-slate-200 bg-white"
+                        />
+                      ) : (
+                        <div className="w-full h-14 flex items-center justify-center text-[9px] text-slate-400">
+                          {t.printReport.noPhoto}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {/* Signature Block at Bottom */}
+      <div className="mt-6 pt-3 grid grid-cols-3 gap-6 print-avoid-break">
+        {[
+          {
+            role: t.printReport.sigInspector,
+            prefill: currentUser?.name || '',
+          },
+          { role: t.printReport.sigAreaOwner, prefill: '' },
+          { role: t.printReport.sigApprover, prefill: '' },
+        ].map((sig) => (
+          <div
+            key={sig.role}
+            className="border border-slate-300 rounded px-4 py-3 text-center space-y-5"
+          >
+            <div className="text-[10px] font-semibold text-slate-800">
+              {sig.role}
+            </div>
+            <div className="border-b border-slate-400 h-5 flex items-end justify-center pb-0.5 text-[10px] text-slate-700">
+              {sig.prefill}
+            </div>
+            <div className="text-[9px] text-slate-500">
+              {t.printReport.sigDateLabel}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

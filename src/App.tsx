@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Database,
   Download,
+  LogOut,
   Menu,
   Plus,
+  Printer,
   RefreshCw,
 } from 'lucide-react';
 import { AnalyticsCharts } from './components/AnalyticsCharts';
@@ -11,8 +13,11 @@ import { FilterBar } from './components/FilterBar';
 import { GoogleSheetsSetupView } from './components/GoogleSheetsSetupView';
 import { InspectionTable } from './components/InspectionTable';
 import { KpiStrip } from './components/KpiStrip';
+import { LoginScreen } from './components/LoginScreen';
 import { NewRecordModal } from './components/NewRecordModal';
 import { PhotoGalleryView } from './components/PhotoGalleryView';
+import { PrintableReport } from './components/PrintableReport';
+import { PrintReportModal } from './components/PrintReportModal';
 import { RecordDetailModal } from './components/RecordDetailModal';
 import { Sidebar } from './components/Sidebar';
 import { INITIAL_SAFETY_RECORDS } from './data/seedData';
@@ -24,6 +29,13 @@ import {
   TRANSLATIONS,
 } from './i18n/translations';
 import {
+  clearAuthUser,
+  handleOAuthCallbackFromUrl,
+  loadAuthUser,
+  loadOAuthConfig,
+  saveOAuthConfig,
+} from './services/authService';
+import {
   deleteRecordFromAppsScript,
   fetchRecordsFromAppsScript,
   loadConnectionConfig,
@@ -34,7 +46,10 @@ import {
 } from './services/sheetsService';
 import {
   ActiveTab,
+  AuthUser,
   FilterState,
+  OAuthConfig,
+  PrintFilterConfig,
   SafetyRecord,
   SheetConnectionConfig,
   SortDirection,
@@ -66,9 +81,24 @@ const STATUS_ORDER: Record<string, number> = {
   Completed: 1,
 };
 
+const DEFAULT_PRINT_CONFIG: PrintFilterConfig = {
+  timeMode: 'all',
+  selectedMonth: 'ALL',
+  selectedWeekOfMonth: 'ALL',
+  statusScope: 'ALL',
+  area: 'ALL',
+};
+
 export default function App() {
   const [lang, setLang] = useState<Language>(() => loadSavedLanguage());
   const t = TRANSLATIONS[lang];
+
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() =>
+    loadAuthUser()
+  );
+  const [oauthConfig, setOAuthConfig] = useState<OAuthConfig>(() =>
+    loadOAuthConfig()
+  );
 
   const [records, setRecords] = useState<SafetyRecord[]>(() =>
     loadLocalRecords()
@@ -86,6 +116,9 @@ export default function App() {
     null
   );
   const [showNewModal, setShowNewModal] = useState(false);
+  const [showPrintModal, setShowPrintModal] = useState(false);
+  const [printConfig, setPrintConfig] =
+    useState<PrintFilterConfig>(DEFAULT_PRINT_CONFIG);
 
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -96,6 +129,21 @@ export default function App() {
     document.documentElement.lang =
       lang === 'ch' ? 'zh-CN' : lang === 'mm' ? 'my' : 'th';
   }, [lang]);
+
+  useEffect(() => {
+    let active = true;
+    void handleOAuthCallbackFromUrl(connectionConfig.webAppUrl).then(
+      (oauthUser) => {
+        if (active && oauthUser) {
+          setAuthUser(oauthUser);
+        }
+      }
+    );
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -348,8 +396,68 @@ export default function App() {
     showToast(t.toasts.resetDemo);
   };
 
+  const handleSaveOAuthConfig = (next: OAuthConfig) => {
+    setOAuthConfig(next);
+    saveOAuthConfig(next);
+    showToast(t.toasts.oauthSaved);
+  };
+
+  const handleLogout = () => {
+    clearAuthUser();
+    setAuthUser(null);
+    setMobileMenuOpen(false);
+    showToast(t.toasts.loggedOut);
+  };
+
+  const handleOpenPrintModal = () => {
+    setPrintConfig({
+      timeMode: filters.timeMode,
+      selectedMonth: filters.selectedMonth,
+      selectedWeekOfMonth: filters.selectedWeekOfMonth,
+      statusScope:
+        filters.status === 'Completed'
+          ? 'COMPLETED'
+          : filters.status === 'ALL'
+            ? 'ALL'
+            : 'UNRESOLVED',
+      area: filters.area,
+    });
+    setShowPrintModal(true);
+  };
+
+  const handleConfirmPrint = () => {
+    setShowPrintModal(false);
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  };
+
+  const userInitials = useMemo(() => {
+    if (!authUser?.name) return 'EH';
+    const parts = authUser.name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+    }
+    return authUser.name.slice(0, 2).toUpperCase();
+  }, [authUser]);
+
+  if (!authUser) {
+    return (
+      <LoginScreen
+        oauthConfig={oauthConfig}
+        onSaveOAuthConfig={handleSaveOAuthConfig}
+        webAppUrl={connectionConfig.webAppUrl}
+        onLoginSuccess={(user) => setAuthUser(user)}
+        lang={lang}
+        onChangeLang={setLang}
+        t={t}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+    <>
+      <div className="min-h-screen flex bg-slate-50 text-slate-900 print:hidden">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -445,12 +553,64 @@ export default function App() {
 
             <button
               type="button"
+              onClick={handleOpenPrintModal}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t.header.printReport}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowNewModal(true)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-xs sm:text-sm font-medium text-white hover:bg-slate-800 whitespace-nowrap shrink-0 transition-colors"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t.header.newFinding}</span>
             </button>
+
+            {/* Authenticated User Profile & Logout */}
+            <div className="flex items-center gap-2 pl-2 ml-1 border-l border-slate-200 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                {authUser.avatarUrl ? (
+                  <img
+                    src={authUser.avatarUrl}
+                    alt={authUser.name}
+                    referrerPolicy="no-referrer"
+                    className="h-8 w-8 rounded-full object-cover border border-slate-200 shrink-0"
+                  />
+                ) : (
+                  <div className="h-8 w-8 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {userInitials}
+                  </div>
+                )}
+                <div className="hidden xl:block min-w-0 max-w-[140px]">
+                  <div className="text-xs font-semibold text-slate-900 truncate">
+                    {authUser.name}
+                  </div>
+                  <div className="text-[10px] text-slate-500 truncate">
+                    {authUser.provider === 'line'
+                      ? t.auth.providerLine
+                      : authUser.provider === 'wechat'
+                        ? t.auth.providerWechat
+                        : authUser.provider === 'qq'
+                          ? t.auth.providerQq
+                          : t.auth.providerPasscode}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                title={t.header.logout}
+                aria-label={t.header.logout}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors whitespace-nowrap shrink-0"
+              >
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden md:inline">{t.header.logout}</span>
+              </button>
+            </div>
           </div>
         </header>
 
@@ -544,10 +704,12 @@ export default function App() {
           {activeTab === 'setup' && (
             <GoogleSheetsSetupView
               config={connectionConfig}
+              oauthConfig={oauthConfig}
               recordCount={normalizedRecords.length}
               syncing={syncing}
               syncError={syncError}
               onSaveConfig={handleSaveConfig}
+              onSaveOAuthConfig={handleSaveOAuthConfig}
               onSyncNow={() => syncFromSheet(connectionConfig)}
               onExportCsv={handleExportCsv}
               onResetDemoData={handleResetDemoData}
@@ -580,6 +742,19 @@ export default function App() {
         />
       )}
 
+      {showPrintModal && (
+        <PrintReportModal
+          config={printConfig}
+          onChange={setPrintConfig}
+          records={normalizedRecords}
+          availableMonths={availableMonths}
+          onClose={() => setShowPrintModal(false)}
+          onConfirmPrint={handleConfirmPrint}
+          lang={lang}
+          t={t}
+        />
+      )}
+
       {toastMessage && (
         <div
           role="status"
@@ -589,6 +764,15 @@ export default function App() {
           {toastMessage}
         </div>
       )}
-    </div>
+      </div>
+
+      <PrintableReport
+        records={normalizedRecords}
+        config={printConfig}
+        currentUser={authUser}
+        lang={lang}
+        t={t}
+      />
+    </>
   );
 }

@@ -5,21 +5,25 @@ import {
   Database,
   Download,
   ExternalLink,
+  KeyRound,
   Loader2,
   RefreshCw,
   RotateCcw,
 } from 'lucide-react';
 import { APPS_SCRIPT_CODE } from '../data/seedData';
 import { Language, TranslationDict } from '../i18n/translations';
-import { SheetConnectionConfig } from '../types/safety';
+import { getDefaultRedirectUri } from '../services/authService';
+import { OAuthConfig, SheetConnectionConfig } from '../types/safety';
 import { SHEET_COLUMNS } from '../utils/dateUtils';
 
 interface GoogleSheetsSetupViewProps {
   config: SheetConnectionConfig;
+  oauthConfig: OAuthConfig;
   recordCount: number;
   syncing: boolean;
   syncError: string | null;
   onSaveConfig: (next: SheetConnectionConfig) => Promise<void>;
+  onSaveOAuthConfig: (next: OAuthConfig) => void;
   onSyncNow: () => Promise<void>;
   onExportCsv: () => void;
   onResetDemoData: () => void;
@@ -29,10 +33,12 @@ interface GoogleSheetsSetupViewProps {
 
 export function GoogleSheetsSetupView({
   config,
+  oauthConfig,
   recordCount,
   syncing,
   syncError,
   onSaveConfig,
+  onSaveOAuthConfig,
   onSyncNow,
   onExportCsv,
   onResetDemoData,
@@ -43,6 +49,27 @@ export function GoogleSheetsSetupView({
   const [copiedHeaders, setCopiedHeaders] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [oauthDraft, setOauthDraft] = useState<OAuthConfig>(oauthConfig);
+  const [copiedRedirect, setCopiedRedirect] = useState(false);
+  const [oauthSaved, setOauthSaved] = useState(false);
+
+  const handleCopyRedirect = async () => {
+    const uri = oauthDraft.redirectUri.trim() || getDefaultRedirectUri();
+    await navigator.clipboard.writeText(uri);
+    setCopiedRedirect(true);
+    setTimeout(() => setCopiedRedirect(false), 2000);
+  };
+
+  const handleSaveOAuth = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSaveOAuthConfig({
+      ...oauthDraft,
+      redirectUri: oauthDraft.redirectUri.trim() || getDefaultRedirectUri(),
+      fallbackPasscode: oauthDraft.fallbackPasscode.trim() || '1234',
+    });
+    setOauthSaved(true);
+    setTimeout(() => setOauthSaved(false), 2400);
+  };
 
   const handleCopyHeaders = async () => {
     await navigator.clipboard.writeText(SHEET_COLUMNS.join('\t'));
@@ -378,6 +405,147 @@ export function GoogleSheetsSetupView({
             </tbody>
           </table>
         </div>
+      </section>
+      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+        <div className="flex items-start gap-2.5 pb-3 border-b border-slate-100">
+          <div className="h-8 w-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 shrink-0">
+            <KeyRound className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
+              {t.oauthSettings.sectionTitle}
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {t.oauthSettings.sectionSubtitle}
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSaveOAuth} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.oauthSettings.lineClientIdLabel}
+              </label>
+              <input
+                type="text"
+                value={oauthDraft.lineClientId}
+                onChange={(e) =>
+                  setOauthDraft({ ...oauthDraft, lineClientId: e.target.value })
+                }
+                placeholder="165xxxxxxx"
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.oauthSettings.wechatAppIdLabel}
+              </label>
+              <input
+                type="text"
+                value={oauthDraft.wechatAppId}
+                onChange={(e) =>
+                  setOauthDraft({ ...oauthDraft, wechatAppId: e.target.value })
+                }
+                placeholder="wx..."
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.oauthSettings.qqAppIdLabel}
+              </label>
+              <input
+                type="text"
+                value={oauthDraft.qqAppId}
+                onChange={(e) =>
+                  setOauthDraft({ ...oauthDraft, qqAppId: e.target.value })
+                }
+                placeholder="10xxxxxxx"
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.oauthSettings.redirectUriLabel}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={oauthDraft.redirectUri}
+                  onChange={(e) =>
+                    setOauthDraft({
+                      ...oauthDraft,
+                      redirectUri: e.target.value,
+                    })
+                  }
+                  className="flex-1 h-9 rounded-lg border border-slate-200 px-3 text-xs font-mono-tabular text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+                <button
+                  type="button"
+                  onClick={handleCopyRedirect}
+                  className="inline-flex items-center gap-1 px-3 h-9 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                >
+                  {copiedRedirect ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>{t.oauthSettings.copiedRedirectBtn}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>{t.oauthSettings.copyRedirectBtn}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {t.oauthSettings.fallbackPinLabel}
+              </label>
+              <input
+                type="text"
+                value={oauthDraft.fallbackPasscode}
+                onChange={(e) =>
+                  setOauthDraft({
+                    ...oauthDraft,
+                    fallbackPasscode: e.target.value,
+                  })
+                }
+                placeholder="1234"
+                className="w-full h-9 rounded-lg border border-slate-200 px-3 text-xs font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+              <p className="text-[11px] text-slate-500 mt-1">
+                {t.oauthSettings.fallbackPinHint}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <span className="text-[11px] text-slate-500">
+              {t.oauthSettings.usersSheetHint}
+            </span>
+            <div className="flex items-center gap-2">
+              {oauthSaved && (
+                <span className="text-xs font-medium text-emerald-700 inline-flex items-center gap-1">
+                  <Check className="h-3.5 w-3.5" />
+                  {t.oauthSettings.savedMsg}
+                </span>
+              )}
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-xs font-medium text-white hover:bg-slate-800 whitespace-nowrap"
+              >
+                {t.oauthSettings.saveBtn}
+              </button>
+            </div>
+          </div>
+        </form>
       </section>
     </div>
   );

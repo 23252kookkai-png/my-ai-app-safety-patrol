@@ -96,3 +96,33 @@ export interface SheetConnectionConfig {
 }
 
 export type ActiveTab = 'overview' | 'records' | 'gallery' | 'setup';
+
+export type AuthProvider = 'passcode' | 'line' | 'wechat' | 'qq';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  role: string;
+  avatarUrl: string;
+  provider: AuthProvider;
+  loggedInAt: string;
+}
+
+export interface OAuthConfig {
+  lineClientId: string;
+  wechatAppId: string;
+  qqAppId: string;
+  redirectUri: string;
+  fallbackPasscode: string;
+}
+
+export type PrintTimeMode = 'all' | 'weekly' | 'monthly';
+export type PrintStatusScope = 'ALL' | 'UNRESOLVED' | 'COMPLETED';
+
+export interface PrintFilterConfig {
+  timeMode: PrintTimeMode;
+  selectedMonth: string; // 'ALL' or 'YYYY-MM'
+  selectedWeekOfMonth: 'ALL' | number; // 'ALL' or 1..5
+  statusScope: PrintStatusScope;
+  area: 'ALL' | SafetyArea;
+}

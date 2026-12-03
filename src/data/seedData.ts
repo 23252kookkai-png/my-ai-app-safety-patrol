@@ -302,6 +302,42 @@ function computeWeekOfMonth_(dateStr) {
 
 function doGet(e) {
   try {
+    const action = (e && e.parameter && e.parameter.action) || '';
+
+    // Optional: verify Team PIN against separate "Users" sheet (Columns: PIN | Name | Role | AvatarURL)
+    if (action === 'verifyUser') {
+      const pin = String((e.parameter && e.parameter.pin) || '').trim();
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const usersSheet = ss.getSheetByName('Users');
+      if (usersSheet && usersSheet.getLastRow() > 1) {
+        const userRows = usersSheet.getDataRange().getValues();
+        for (let i = 1; i < userRows.length; i++) {
+          if (String(userRows[i][0] || '').trim() === pin) {
+            return jsonResponse_({
+              status: 'ok',
+              authenticated: true,
+              user: {
+                id: 'sheet-' + (i + 1),
+                name: String(userRows[i][1] || 'EHS Inspector'),
+                role: String(userRows[i][2] || 'EHS Team'),
+                avatarUrl: String(userRows[i][3] || '')
+              }
+            });
+          }
+        }
+        return jsonResponse_({ status: 'ok', authenticated: false });
+      }
+      // If no Users sheet exists yet, verify against default team PIN 1234
+      if (pin === '1234') {
+        return jsonResponse_({
+          status: 'ok',
+          authenticated: true,
+          user: { id: 'team-1234', name: 'EHS Team Member', role: 'Team Access', avatarUrl: '' }
+        });
+      }
+      return jsonResponse_({ status: 'ok', authenticated: false });
+    }
+
     const sheet = getOrCreateSheet_();
     const values = sheet.getDataRange().getValues();
     if (values.length <= 1) {
