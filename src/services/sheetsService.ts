@@ -358,13 +358,43 @@ export async function uploadImageToAppsScript(
 }
 
 /**
- * Compresses an uploaded image file on the client so it stays lightweight for
- * both LocalStorage previews and Apps Script Drive uploads.
+ * Extracts an image File from a ClipboardEvent's DataTransfer (supports Excel, Word, LINE, screenshots).
+ */
+export function extractImageFileFromClipboard(
+  clipboardData: DataTransfer | null
+): File | null {
+  if (!clipboardData) return null;
+
+  if (clipboardData.files && clipboardData.files.length > 0) {
+    for (let i = 0; i < clipboardData.files.length; i++) {
+      const f = clipboardData.files[i];
+      if (f.type.startsWith('image/')) {
+        return f;
+      }
+    }
+  }
+
+  if (clipboardData.items && clipboardData.items.length > 0) {
+    for (let i = 0; i < clipboardData.items.length; i++) {
+      const item = clipboardData.items[i];
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) return file;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Compresses and resizes an uploaded or pasted image (File/Blob) via HTML5 Canvas
+ * to maxWidth 1000px and JPEG quality 0.75 so it uploads reliably to Google Apps Script / Drive.
  */
 export function compressImageFile(
-  file: File,
+  file: File | Blob,
   maxWidth = 1000,
-  quality = 0.78
+  quality = 0.75
 ): Promise<{ dataUrl: string; mimeType: string; fileName: string }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -387,13 +417,19 @@ export function compressImageFile(
           reject(new Error('Unable to process image'));
           return;
         }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
         const mimeType = 'image/jpeg';
         const dataUrl = canvas.toDataURL(mimeType, quality);
+        const rawName =
+          'name' in file && typeof file.name === 'string' && file.name
+            ? file.name.replace(/\.[^.]+$/, '')
+            : `pasted_${Date.now()}`;
         resolve({
           dataUrl,
           mimeType,
-          fileName: file.name.replace(/\.[^.]+$/, '') + '.jpg',
+          fileName: `${rawName}.jpg`,
         });
       };
       img.src = String(reader.result);

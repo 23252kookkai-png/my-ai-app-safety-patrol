@@ -140,9 +140,15 @@ export interface TranslationDict {
     afterSubtitle: string;
     zoomImage: string;
     uploadingImage: string;
+    uploadingToDrive: string;
     brokenImage: string;
     noImage: string;
     uploadOrPasteHint: string;
+    dropHint: string;
+    pasteShortcutHint: string;
+    pasteBtn: string;
+    pasteFocusHint: string;
+    invalidImageError: string;
     uploadBtn: string;
     urlPlaceholder: string;
     fieldStatus: string;
@@ -379,10 +385,16 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       afterTitle: 'รูปภาพหลังแก้ไข (After)',
       afterSubtitle: 'ผลการดำเนินการแก้ไขเรียบร้อย',
       zoomImage: 'ขยายดูรูป',
-      uploadingImage: 'กำลังอัปโหลดรูปภาพ...',
+      uploadingImage: 'กำลังย่อขนาดและอัปโหลดรูปภาพ...',
+      uploadingToDrive: 'กำลังย่อขนาดและอัปโหลดเข้า Google Drive...',
       brokenImage: 'ไม่สามารถโหลดรูปภาพจาก URL นี้ได้',
-      noImage: 'ยังไม่มีรูปภาพ',
-      uploadOrPasteHint: 'อัปโหลดไฟล์รูปภาพหรือวางลิงก์ด้านล่าง',
+      noImage: 'คลิกเพื่อเลือกไฟล์ หรือลากรูปภาพมาวาง',
+      uploadOrPasteHint: 'รองรับ Drag & Drop, คลิกเลือกไฟล์ หรือกด Ctrl + V วางภาพจาก Excel / Word / Line',
+      dropHint: 'ปล่อยไฟล์รูปภาพเพื่ออัปโหลด',
+      pasteShortcutHint: 'คลิกที่กล่องนี้แล้วกด Ctrl + V (หรือ Cmd + V) เพื่อวางรูปภาพได้ทันที',
+      pasteBtn: 'วางภาพ (Ctrl+V)',
+      pasteFocusHint: 'พร้อมรับภาพแล้ว: กด Ctrl + V (หรือ Cmd + V) เพื่อวางรูปภาพจาก Clipboard',
+      invalidImageError: 'กรุณาเลือกหรือวางเฉพาะไฟล์รูปภาพ (JPG, PNG, WebP)',
       uploadBtn: 'อัปโหลดรูป',
       urlPlaceholder: 'หรือวาง URL รูปภาพ (Google Drive / HTTPS)',
       fieldStatus: 'สถานะการแก้ไข (Status)',
@@ -683,10 +695,16 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       afterTitle: '整改后照片 (After)',
       afterSubtitle: '整改措施落实后的现场情况',
       zoomImage: '放大查看',
-      uploadingImage: '正在上传图片...',
+      uploadingImage: '正在压缩并上传图片...',
+      uploadingToDrive: '正在压缩并上传至 Google Drive...',
       brokenImage: '无法从该链接加载图片',
-      noImage: '暂无图片',
-      uploadOrPasteHint: '请上传图片文件或粘贴下方链接',
+      noImage: '点击选择图片，或直接拖拽图片到此处',
+      uploadOrPasteHint: '支持拖拽上传、点击选择文件，或按 Ctrl + V 粘贴 Excel / Word / 截图',
+      dropHint: '松开鼠标即可上传图片',
+      pasteShortcutHint: '点击此区域后按 Ctrl + V（或 Cmd + V）即可直接粘贴图片',
+      pasteBtn: '粘贴图片 (Ctrl+V)',
+      pasteFocusHint: '已就绪：请按 Ctrl + V（或 Cmd + V）粘贴剪贴板中的图片',
+      invalidImageError: '请选择或粘贴有效的图片文件 (JPG, PNG, WebP)',
       uploadBtn: '上传图片',
       urlPlaceholder: '或粘贴图片链接 (Google Drive / HTTPS)',
       fieldStatus: '整改状态 (Status)',
@@ -965,10 +983,16 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       afterTitle: 'ပြုပြင်ပြီးပုံ (After)',
       afterSubtitle: 'ပြုပြင်ဆောင်ရွက်ပြီးစီးမှု ရလဒ်',
       zoomImage: 'ပုံချဲ့ကြည့်ရန်',
-      uploadingImage: 'ဓာတ်ပုံတင်နေသည်...',
+      uploadingImage: 'ဓာတ်ပုံကို ချုံ့၍ တင်နေသည်...',
+      uploadingToDrive: 'ဓာတ်ပုံကို ချုံ့၍ Google Drive သို့ တင်နေသည်...',
       brokenImage: 'ဤ URL မှ ပုံကိုဖွင့်၍မရပါ',
-      noImage: 'ဓာတ်ပုံမရှိသေးပါ',
-      uploadOrPasteHint: 'ဓာတ်ပုံဖိုင်တင်ပါ သို့မဟုတ် အောက်တွင် URL ထည့်ပါ',
+      noImage: 'ဖိုင်ရွေးရန် နှိပ်ပါ သို့မဟုတ် ဓာတ်ပုံဆွဲထည့်ပါ',
+      uploadOrPasteHint: 'Drag & Drop၊ ဖိုင်ရွေးခြင်း သို့မဟုတ် Excel / Word / Line မှ Ctrl + V ဖြင့် Paste လုပ်နိုင်သည်',
+      dropHint: 'ဓာတ်ပုံတင်ရန် လွှတ်ချပါ',
+      pasteShortcutHint: 'ဤအကွက်ကိုနှိပ်ပြီး Ctrl + V (သို့မဟုတ် Cmd + V) ဖြင့် ပုံထည့်နိုင်သည်',
+      pasteBtn: 'Paste (Ctrl+V)',
+      pasteFocusHint: 'အသင့်ဖြစ်ပါပြီ - Clipboard မှပုံထည့်ရန် Ctrl + V နှိပ်ပါ',
+      invalidImageError: 'ကျေးဇူးပြု၍ ဓာတ်ပုံဖိုင် (JPG, PNG, WebP) ကိုသာ ရွေးချယ်ပါ',
       uploadBtn: 'ဓာတ်ပုံတင်ရန်',
       urlPlaceholder: 'သို့မဟုတ် ပုံ URL ထည့်ပါ (Google Drive / HTTPS)',
       fieldStatus: 'ပြုပြင်မှုအခြေအနေ (Status)',
