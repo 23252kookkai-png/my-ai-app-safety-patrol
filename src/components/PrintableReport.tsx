@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
 import { Language, TranslationDict } from '../i18n/translations';
-import { AuthUser, PrintFilterConfig, SafetyRecord } from '../types/safety';
+import { PrintFilterConfig, SafetyRecord } from '../types/safety';
 import { formatDisplayDate, formatMonthYearLabel } from '../utils/dateUtils';
 import { filterRecordsForPrint } from './PrintReportModal';
 
 interface PrintableReportProps {
   records: SafetyRecord[];
   config: PrintFilterConfig;
-  currentUser: AuthUser | null;
   lang: Language;
   t: TranslationDict;
 }
@@ -15,7 +14,6 @@ interface PrintableReportProps {
 export function PrintableReport({
   records,
   config,
-  currentUser,
   lang,
   t,
 }: PrintableReportProps) {
@@ -107,10 +105,6 @@ export function PrintableReport({
             <span className="font-mono-tabular">
               {new Date().toLocaleString(localeStr)}
             </span>
-          </div>
-          <div>
-            <strong>{t.printReport.printedByLabel}</strong>{' '}
-            {currentUser?.name || 'EHS Inspector'}
           </div>
         </div>
       </div>
@@ -291,23 +285,18 @@ export function PrintableReport({
       {/* Signature Block at Bottom */}
       <div className="mt-6 pt-3 grid grid-cols-3 gap-6 print-avoid-break">
         {[
-          {
-            role: t.printReport.sigInspector,
-            prefill: currentUser?.name || '',
-          },
-          { role: t.printReport.sigAreaOwner, prefill: '' },
-          { role: t.printReport.sigApprover, prefill: '' },
-        ].map((sig) => (
+          t.printReport.sigInspector,
+          t.printReport.sigAreaOwner,
+          t.printReport.sigApprover,
+        ].map((role) => (
           <div
-            key={sig.role}
+            key={role}
             className="border border-slate-300 rounded px-4 py-3 text-center space-y-5"
           >
             <div className="text-[10px] font-semibold text-slate-800">
-              {sig.role}
+              {role}
             </div>
-            <div className="border-b border-slate-400 h-5 flex items-end justify-center pb-0.5 text-[10px] text-slate-700">
-              {sig.prefill}
-            </div>
+            <div className="border-b border-slate-400 h-5" />
             <div className="text-[9px] text-slate-500">
               {t.printReport.sigDateLabel}
             </div>

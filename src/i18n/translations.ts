@@ -54,7 +54,6 @@ export interface TranslationDict {
     exportCsv: string;
     printReport: string;
     newFinding: string;
-    logout: string;
   };
   kpi: {
     totalLabel: string;
@@ -264,8 +263,6 @@ export interface TranslationDict {
     resetDemo: string;
     syncErrorBanner: (err: string) => string;
     checkSettings: string;
-    oauthSaved: string;
-    loggedOut: string;
   };
   printModal: {
     title: string;
@@ -291,7 +288,6 @@ export interface TranslationDict {
     reportTitle: string;
     reportSubtitle: string;
     generatedAtLabel: string;
-    printedByLabel: string;
     criteriaPeriodLabel: string;
     criteriaStatusLabel: string;
     criteriaAreaLabel: string;
@@ -312,52 +308,6 @@ export interface TranslationDict {
     sigApprover: string;
     sigDateLabel: string;
     emptyRows: string;
-  };
-  auth: {
-    brandTitle: string;
-    brandSubtitle: string;
-    loginTitle: string;
-    loginSubtitle: string;
-    pinSectionTitle: string;
-    displayNameLabel: string;
-    displayNamePlaceholder: string;
-    pinLabel: string;
-    pinPlaceholder: string;
-    pinHint: string;
-    loginWithPinBtn: string;
-    verifyingBtn: string;
-    orDivider: string;
-    socialSectionTitle: string;
-    lineBtn: string;
-    wechatBtn: string;
-    qqBtn: string;
-    invalidPinError: string;
-    missingOAuthTitle: (provider: string) => string;
-    missingOAuthDesc: (provider: string) => string;
-    configureOAuthToggle: string;
-    closeOAuthConfig: string;
-    saveOAuthBtn: string;
-    oauthSavedHint: string;
-    footerNote: string;
-    providerPasscode: string;
-    providerLine: string;
-    providerWechat: string;
-    providerQq: string;
-  };
-  oauthSettings: {
-    sectionTitle: string;
-    sectionSubtitle: string;
-    lineClientIdLabel: string;
-    wechatAppIdLabel: string;
-    qqAppIdLabel: string;
-    redirectUriLabel: string;
-    copyRedirectBtn: string;
-    copiedRedirectBtn: string;
-    fallbackPinLabel: string;
-    fallbackPinHint: string;
-    saveBtn: string;
-    savedMsg: string;
-    usersSheetHint: string;
   };
 }
 
@@ -390,7 +340,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       exportCsv: 'Export CSV',
       printReport: 'พิมพ์รายงาน (Print)',
       newFinding: 'แจ้งสภาพไม่ปลอดภัย',
-      logout: 'ออกจากระบบ',
     },
     kpi: {
       totalLabel: 'รายการตรวจสอบทั้งหมด',
@@ -676,8 +625,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       resetDemo: 'รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว',
       syncErrorBanner: (err) => `ไม่สามารถซิงค์ Google Sheets ได้: ${err}`,
       checkSettings: 'ตรวจสอบการตั้งค่า',
-      oauthSaved: 'บันทึกการตั้งค่า OAuth และรหัสผ่านทีมเรียบร้อยแล้ว',
-      loggedOut: 'ออกจากระบบเรียบร้อยแล้ว',
     },
     printModal: {
       title: 'ตั้งค่าพิมพ์รายงานตรวจสอบความปลอดภัย (A4 แนวนอน)',
@@ -703,7 +650,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       reportTitle: 'รายงานสรุปผลการตรวจสอบสภาพความไม่ปลอดภัยและการแก้ไข (EHS Inspection Report)',
       reportSubtitle: 'SafeTrack EHS — Unsafe Condition & Corrective Action Tracking',
       generatedAtLabel: 'วันที่พิมพ์รายงาน:',
-      printedByLabel: 'ผู้จัดทำรายงาน:',
       criteriaPeriodLabel: 'ช่วงเวลา:',
       criteriaStatusLabel: 'สถานะ:',
       criteriaAreaLabel: 'พื้นที่:',
@@ -724,54 +670,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       sigApprover: 'ผู้อนุมัติ (EHS Manager)',
       sigDateLabel: 'วันที่ ......./......./.............',
       emptyRows: 'ไม่มีรายการตรวจสอบตามเงื่อนไขที่เลือก',
-    },
-    auth: {
-      brandTitle: 'SafeTrack EHS',
-      brandSubtitle: 'ระบบติดตามสภาพความไม่ปลอดภัยและการดำเนินการแก้ไข',
-      loginTitle: 'เข้าสู่ระบบเพื่อใช้งานแดชบอร์ด',
-      loginSubtitle: 'รองรับการเข้าสู่ระบบด้วยรหัสผ่านทีม (Passcode) หรือบัญชี Social OAuth 2.0',
-      pinSectionTitle: 'เข้าสู่ระบบด้วยรหัสผ่านทีม (Passcode)',
-      displayNameLabel: 'ชื่อผู้ใช้งาน (สำหรับแสดงในรายงานและประวัติ)',
-      displayNamePlaceholder: 'เช่น สมชาย (EHS Officer)',
-      pinLabel: 'รหัสผ่านทีม (PIN / Passcode)',
-      pinPlaceholder: 'กรอกรหัสผ่านทีม (ค่าเริ่มต้น 1234)',
-      pinHint: 'ค่าเริ่มต้นสำหรับการเข้าใช้งานทันที: 1234 (หรือรหัสที่ตั้งไว้ในชีท Users)',
-      loginWithPinBtn: 'เข้าสู่ระบบ',
-      verifyingBtn: 'กำลังตรวจสอบ...',
-      orDivider: 'หรือเข้าสู่ระบบด้วย Social OAuth 2.0',
-      socialSectionTitle: 'Social Login (OAuth 2.0)',
-      lineBtn: 'เข้าสู่ระบบด้วย LINE',
-      wechatBtn: 'เข้าสู่ระบบด้วย WeChat',
-      qqBtn: 'เข้าสู่ระบบด้วย QQ',
-      invalidPinError: 'รหัสผ่านทีมไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง (ค่าเริ่มต้น: 1234)',
-      missingOAuthTitle: (provider) => `ยังไม่ได้ตั้งค่า Client ID / App ID สำหรับ ${provider}`,
-      missingOAuthDesc: (provider) =>
-        `กรุณากำหนดค่า ${provider} App ID ด้านล่าง หรือใช้รหัสผ่านทีม (1234) เพื่อเข้าใช้งานชั่วคราวระหว่างรออนุมัติ App ID`,
-      configureOAuthToggle: 'ตั้งค่า OAuth Client ID / App ID',
-      closeOAuthConfig: 'ซ่อนการตั้งค่า OAuth',
-      saveOAuthBtn: 'บันทึกการตั้งค่า OAuth',
-      oauthSavedHint: 'บันทึก Client ID แล้ว สามารถกดเข้าสู่ระบบได้เลย',
-      footerNote: 'ข้อมูลเซสชันจะถูกจดจำไว้ในเบราว์เซอร์ของคุณอย่างปลอดภัย',
-      providerPasscode: 'Passcode',
-      providerLine: 'LINE',
-      providerWechat: 'WeChat',
-      providerQq: 'QQ',
-    },
-    oauthSettings: {
-      sectionTitle: 'การตั้งค่าการยืนยันตัวตน & Social Login (OAuth 2.0)',
-      sectionSubtitle:
-        'กำหนด Client ID / App ID สำหรับ LINE, WeChat, QQ และรหัสผ่านทีมสำรอง (ไม่กระทบโครงสร้าง Google Sheets เดิม)',
-      lineClientIdLabel: 'LINE Login Channel ID (Client ID)',
-      wechatAppIdLabel: 'WeChat Open Platform App ID',
-      qqAppIdLabel: 'QQ Connect App ID',
-      redirectUriLabel: 'OAuth 2.0 Redirect / Callback URL (นำไปใส่ในพอร์ทัลผู้พัฒนา)',
-      copyRedirectBtn: 'คัดลอก URL',
-      copiedRedirectBtn: 'คัดลอกแล้ว',
-      fallbackPinLabel: 'รหัสผ่านทีมสำรอง (Fallback Passcode)',
-      fallbackPinHint: 'ค่าเริ่มต้นคือ 1234 หรือสร้างแท็บชื่อ "Users" ใน Google Sheets (คอลัมน์ A: PIN, B: Name, C: Role)',
-      saveBtn: 'บันทึกการตั้งค่า Login / OAuth',
-      savedMsg: 'บันทึกการตั้งค่าเรียบร้อย',
-      usersSheetHint: 'ระบบจะตรวจสอบจากแท็บ Users ใน Google Sheets ก่อน และใช้รหัสผ่านสำรองนี้หากยังไม่พบแท็บ Users',
     },
   },
 
@@ -803,7 +701,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       exportCsv: '导出 CSV',
       printReport: '打印报告 (Print)',
       newFinding: '上报安全隐患',
-      logout: '退出登录',
     },
     kpi: {
       totalLabel: '检查隐患总数',
@@ -1057,8 +954,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       resetDemo: '已重置示例数据',
       syncErrorBanner: (err) => `无法同步 Google Sheets: ${err}`,
       checkSettings: '检查设置',
-      oauthSaved: '已保存 OAuth 与团队口令设置',
-      loggedOut: '已安全退出登录',
     },
     printModal: {
       title: '打印安全检查与整改报告设置（A4 横向）',
@@ -1084,7 +979,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       reportTitle: '不安全状态检查与整改追踪报告 (EHS Inspection Report)',
       reportSubtitle: 'SafeTrack EHS — Unsafe Condition & Corrective Action Tracking',
       generatedAtLabel: '打印时间:',
-      printedByLabel: '制表人:',
       criteriaPeriodLabel: '时间范围:',
       criteriaStatusLabel: '状态筛选:',
       criteriaAreaLabel: '检查区域:',
@@ -1105,54 +999,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       sigApprover: '审批人 (EHS Manager)',
       sigDateLabel: '日期 ......./......./.............',
       emptyRows: '所选条件下暂无巡检记录',
-    },
-    auth: {
-      brandTitle: 'SafeTrack EHS',
-      brandSubtitle: '不安全状态与整改措施追踪管理系统',
-      loginTitle: '登录进入安全管理仪表板',
-      loginSubtitle: '支持团队口令 (Passcode) 快速登录或 LINE / 微信 / QQ OAuth 2.0 登录',
-      pinSectionTitle: '团队口令登录 (Passcode)',
-      displayNameLabel: '您的姓名（用于显示与打印报告署名）',
-      displayNamePlaceholder: '例如：张伟 (EHS 主管)',
-      pinLabel: '团队口令 (PIN / Passcode)',
-      pinPlaceholder: '输入团队口令（默认 1234）',
-      pinHint: '默认临时团队口令：1234（或使用 Google Sheets "Users" 表中的口令）',
-      loginWithPinBtn: '立即登录',
-      verifyingBtn: '正在验证...',
-      orDivider: '或使用第三方账号 OAuth 2.0 登录',
-      socialSectionTitle: '社交账号登录 (OAuth 2.0)',
-      lineBtn: 'LINE 登录',
-      wechatBtn: '微信 (WeChat) 登录',
-      qqBtn: 'QQ 登录',
-      invalidPinError: '团队口令不正确，请重试（默认口令：1234）',
-      missingOAuthTitle: (provider) => `尚未配置 ${provider} 的 Client ID / App ID`,
-      missingOAuthDesc: (provider) =>
-        `请在下方填写 ${provider} 的 App ID 后重试，或在等待平台审核期间使用团队口令 (1234) 登录。`,
-      configureOAuthToggle: '配置 OAuth Client ID / App ID',
-      closeOAuthConfig: '收起 OAuth 配置',
-      saveOAuthBtn: '保存 OAuth 配置',
-      oauthSavedHint: '已保存配置，现在可以点击对应按钮进行 OAuth 登录',
-      footerNote: '登录状态将自动保存在当前浏览器中，退出前无需重复登录',
-      providerPasscode: 'Passcode',
-      providerLine: 'LINE',
-      providerWechat: 'WeChat',
-      providerQq: 'QQ',
-    },
-    oauthSettings: {
-      sectionTitle: '登录认证与 OAuth 2.0 设置',
-      sectionSubtitle:
-        '配置 LINE、WeChat、QQ 的 Client ID / App ID 及团队备用口令（完全保留现有 Google Sheets 数据表结构）',
-      lineClientIdLabel: 'LINE Login Channel ID (Client ID)',
-      wechatAppIdLabel: '微信开放平台 App ID (WeChat)',
-      qqAppIdLabel: 'QQ 互联 App ID (QQ Connect)',
-      redirectUriLabel: 'OAuth 2.0 回调地址 (Redirect / Callback URL)',
-      copyRedirectBtn: '复制链接',
-      copiedRedirectBtn: '已复制',
-      fallbackPinLabel: '团队备用口令 (Fallback Passcode)',
-      fallbackPinHint: '默认为 1234，也可在 Google Sheets 中新建名为 "Users" 的工作表（A列: PIN, B列: Name, C列: Role）',
-      saveBtn: '保存登录与 OAuth 设置',
-      savedMsg: '设置已保存',
-      usersSheetHint: '登录时将优先核验 Google Sheets 中的 Users 工作表，若未配置则使用此备用口令。',
     },
   },
 
@@ -1184,7 +1030,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       exportCsv: 'CSV ထုတ်ယူရန်',
       printReport: 'အစီရင်ခံစာ ပုံနှိပ်ရန် (Print)',
       newFinding: 'အန္တရာယ်အခြေအနေ အသစ်တင်ရန်',
-      logout: 'ထွက်ရန်',
     },
     kpi: {
       totalLabel: 'စစ်ဆေးတွေ့ရှိချက် စုစုပေါင်း',
@@ -1449,8 +1294,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       resetDemo: 'နမူနာဒေတာ ပြန်လည်သတ်မှတ်ပြီးပါပြီ',
       syncErrorBanner: (err) => `Google Sheets ချိတ်ဆက်၍မရပါ: ${err}`,
       checkSettings: 'ဆက်တင်စစ်ဆေးရန်',
-      oauthSaved: 'OAuth နှင့် အဖွဲ့ဝင်ကုဒ် ဆက်တင်များကို သိမ်းဆည်းပြီးပါပြီ',
-      loggedOut: 'စနစ်မှ အောင်မြင်စွာ ထွက်ပြီးပါပြီ',
     },
     printModal: {
       title: 'ဘေးကင်းရေး အစီရင်ခံစာ ပုံနှိပ်ရန် ရွေးချယ်မှု (A4 အလျားလိုက်)',
@@ -1476,7 +1319,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       reportTitle: 'ဘေးကင်းမှုမရှိသော အခြေအနေနှင့် ပြုပြင်မှု အစီရင်ခံစာ (EHS Inspection Report)',
       reportSubtitle: 'SafeTrack EHS — Unsafe Condition & Corrective Action Tracking',
       generatedAtLabel: 'ပုံနှိပ်သည့်ရက်စွဲ:',
-      printedByLabel: 'ပြုစုသူ:',
       criteriaPeriodLabel: 'ကာလ:',
       criteriaStatusLabel: 'အခြေအနေ:',
       criteriaAreaLabel: 'နေရာ:',
@@ -1497,54 +1339,6 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       sigApprover: 'အတည်ပြုသူ (EHS Manager)',
       sigDateLabel: 'ရက်စွဲ ......./......./.............',
       emptyRows: 'ရွေးချယ်ထားသော အခြေအနေအတွင်း စာရင်းမရှိပါ',
-    },
-    auth: {
-      brandTitle: 'SafeTrack EHS',
-      brandSubtitle: 'ဘေးကင်းလုံခြုံမှု မရှိသောအခြေအနေနှင့် ပြုပြင်မှု ခြေရာခံစနစ်',
-      loginTitle: 'ဒက်ရှ်ဘုတ်သို့ ဝင်ရောက်ရန်',
-      loginSubtitle: 'အဖွဲ့ဝင်လျှို့ဝှက်ကုဒ် (Passcode) သို့မဟုတ် Social OAuth 2.0 ဖြင့် ဝင်ရောက်နိုင်သည်',
-      pinSectionTitle: 'အဖွဲ့ဝင်လျှို့ဝှက်ကုဒ်ဖြင့် ဝင်ရောက်ရန် (Passcode)',
-      displayNameLabel: 'အသုံးပြုသူအမည် (အစီရင်ခံစာတွင် ဖော်ပြရန်)',
-      displayNamePlaceholder: 'ဥပမာ - ကျော်မင်း (EHS Officer)',
-      pinLabel: 'အဖွဲ့ဝင်ကုဒ် (PIN / Passcode)',
-      pinPlaceholder: 'ကုဒ်ထည့်ပါ (မူလကုဒ် 1234)',
-      pinHint: 'ချက်ချင်းအသုံးပြုရန် မူလကုဒ်: 1234 (သို့မဟုတ် Users sheet မှကုဒ်)',
-      loginWithPinBtn: 'ဝင်ရောက်မည်',
-      verifyingBtn: 'စစ်ဆေးနေသည်...',
-      orDivider: 'သို့မဟုတ် Social OAuth 2.0 ဖြင့် ဝင်ရောက်ရန်',
-      socialSectionTitle: 'Social Login (OAuth 2.0)',
-      lineBtn: 'LINE ဖြင့် ဝင်ရောက်ရန်',
-      wechatBtn: 'WeChat ဖြင့် ဝင်ရောက်ရန်',
-      qqBtn: 'QQ ဖြင့် ဝင်ရောက်ရန်',
-      invalidPinError: 'အဖွဲ့ဝင်ကုဒ် မှားယွင်းနေပါသည် (မူလကုဒ်: 1234)',
-      missingOAuthTitle: (provider) => `${provider} အတွက် Client ID / App ID မသတ်မှတ်ရသေးပါ`,
-      missingOAuthDesc: (provider) =>
-        `အောက်တွင် ${provider} App ID ကို ဖြည့်သွင်းပါ သို့မဟုတ် App ID စောင့်ဆိုင်းနေစဉ် အဖွဲ့ဝင်ကုဒ် (1234) ဖြင့် ဝင်ရောက်ပါ။`,
-      configureOAuthToggle: 'OAuth Client ID / App ID ပြင်ဆင်ရန်',
-      closeOAuthConfig: 'OAuth ဆက်တင်ပိတ်ရန်',
-      saveOAuthBtn: 'OAuth ဆက်တင်သိမ်းရန်',
-      oauthSavedHint: 'သိမ်းဆည်းပြီးပါပြီ။ ယခု ဝင်ရောက်နိုင်ပါပြီ',
-      footerNote: 'သင်၏ဝင်ရောက်မှုကို ဤ Browser တွင် လုံခြုံစွာမှတ်သားထားပါမည်',
-      providerPasscode: 'Passcode',
-      providerLine: 'LINE',
-      providerWechat: 'WeChat',
-      providerQq: 'QQ',
-    },
-    oauthSettings: {
-      sectionTitle: 'ဝင်ရောက်မှုနှင့် Social Login (OAuth 2.0) ဆက်တင်',
-      sectionSubtitle:
-        'LINE, WeChat, QQ အတွက် Client ID / App ID နှင့် အဖွဲ့ဝင်အရန်ကုဒ်ကို သတ်မှတ်ပါ',
-      lineClientIdLabel: 'LINE Login Channel ID (Client ID)',
-      wechatAppIdLabel: 'WeChat Open Platform App ID',
-      qqAppIdLabel: 'QQ Connect App ID',
-      redirectUriLabel: 'OAuth 2.0 Redirect / Callback URL',
-      copyRedirectBtn: 'URL ကူးယူရန်',
-      copiedRedirectBtn: 'ကူးယူပြီး',
-      fallbackPinLabel: 'အဖွဲ့ဝင် အရန်ကုဒ် (Fallback Passcode)',
-      fallbackPinHint: 'မူလကုဒ်မှာ 1234 ဖြစ်ပြီး Google Sheets တွင် "Users" Tab ဖန်တီး၍လည်း စစ်ဆေးနိုင်သည်',
-      saveBtn: 'Login / OAuth ဆက်တင်သိမ်းရန်',
-      savedMsg: 'သိမ်းဆည်းပြီးပါပြီ',
-      usersSheetHint: 'Google Sheets ရှိ Users Tab ကို ဦးစွာစစ်ဆေးပြီး မရှိပါက ဤအရန်ကုဒ်ကို အသုံးပြုပါမည်။',
     },
   },
 };
