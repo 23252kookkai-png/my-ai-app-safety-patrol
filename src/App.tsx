@@ -388,7 +388,19 @@ export default function App() {
 
   return (
     <>
-      <div className="min-h-screen flex bg-slate-50 text-slate-900 print:hidden">
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none print:hidden"
+      >
+        <img
+          src="/assets/aistudio/unnamed__2__d99752ee.webp"
+          alt=""
+          className="h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-50/75 via-slate-50/65 to-slate-100/80 backdrop-blur-[1.5px]" />
+      </div>
+
+      <div className="relative z-10 min-h-screen flex text-slate-900 print:hidden">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -401,7 +413,7 @@ export default function App() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

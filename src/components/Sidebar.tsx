@@ -68,7 +68,7 @@ export function Sidebar({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200">
+    <div className="flex h-full flex-col justify-between bg-white/95 backdrop-blur-xs border-r border-slate-200">
       <div>
         <div className="flex items-start justify-between gap-2 px-4 py-3.5 border-b border-slate-200">
           <div className="min-w-0 space-y-1.5">
