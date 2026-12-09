@@ -76,14 +76,29 @@ export function PrintableReport({
     >
       {/* Header Banner */}
       <div className="border-b-2 border-slate-900 pb-3 mb-3 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-base font-bold text-slate-900">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-3">
+            <img
+              src="/assets/aistudio/______1_9987d73f.jpg"
+              alt="Banfert New Material (Thailand) Co.,Ltd."
+              className="h-7 w-auto object-contain shrink-0"
+            />
+            <div className="text-[11px] leading-tight">
+              <div className="font-bold text-slate-900">
+                邦弗特新材料（泰国）有限公司
+              </div>
+              <div className="font-medium text-slate-700">
+                Banfert New Material (Thailand) Co.,Ltd.
+              </div>
+            </div>
+          </div>
+          <h1 className="text-base font-bold text-slate-900 pt-0.5">
             {t.printReport.reportTitle}
           </h1>
-          <p className="text-[11px] text-slate-600 mt-0.5">
+          <p className="text-[11px] text-slate-600">
             {t.printReport.reportSubtitle}
           </p>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[10px] text-slate-700">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[10px] text-slate-700">
             <span>
               <strong>{t.printReport.criteriaPeriodLabel}</strong>{' '}
               {periodDescription}

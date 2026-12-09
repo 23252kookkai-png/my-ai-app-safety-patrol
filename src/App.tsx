@@ -411,12 +411,19 @@ export default function App() {
             >
               <Menu className="h-5 w-5" />
             </button>
+            <img
+              src="/assets/aistudio/______1_9987d73f.jpg"
+              alt="Banfert New Material (Thailand) Co.,Ltd."
+              className="lg:hidden h-5 w-auto max-w-[110px] object-contain shrink-0"
+            />
             <div className="min-w-0">
               <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 whitespace-nowrap">
-                <span>{t.header.breadcrumbPrefix}</span>
+                <span className="font-medium text-slate-700">
+                  邦弗特新材料（泰国）有限公司 · Banfert New Material (Thailand) Co.,Ltd.
+                </span>
                 <span aria-hidden="true">/</span>
-                <span className="text-slate-700 font-medium truncate">
-                  {t.header.titles[activeTab]}
+                <span className="text-slate-600 truncate">
+                  {t.header.breadcrumbPrefix}
                 </span>
               </div>
               <h1 className="text-sm sm:text-base font-bold text-slate-900 truncate">

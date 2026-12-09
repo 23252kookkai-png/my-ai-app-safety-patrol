@@ -3,11 +3,14 @@ import {
   ClipboardList,
   Database,
   Images,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { TranslationDict } from '../i18n/translations';
 import { ActiveTab, SheetConnectionConfig } from '../types/safety';
+
+const COMPANY_LOGO_SRC = '/assets/aistudio/______1_9987d73f.jpg';
+const COMPANY_NAME_ZH = '邦弗特新材料（泰国）有限公司';
+const COMPANY_NAME_EN = 'Banfert New Material (Thailand) Co.,Ltd.';
 
 interface SidebarProps {
   activeTab: ActiveTab;
@@ -67,20 +70,30 @@ export function Sidebar({
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200">
       <div>
-        <div className="flex items-center justify-between px-5 h-16 border-b border-slate-200">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white shrink-0">
-              <ShieldCheck className="h-4 w-4" />
+        <div className="flex items-start justify-between gap-2 px-4 py-3.5 border-b border-slate-200">
+          <div className="min-w-0 space-y-1.5">
+            <img
+              src={COMPANY_LOGO_SRC}
+              alt={COMPANY_NAME_EN}
+              className="h-7 w-auto max-w-[180px] object-contain object-left block"
+            />
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold text-slate-900 leading-snug">
+                {COMPANY_NAME_ZH}
+              </div>
+              <div className="text-[11px] font-medium text-slate-600 leading-tight">
+                {COMPANY_NAME_EN}
+              </div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-700 pt-0.5">
+                SafeTrack EHS
+              </div>
             </div>
-            <span className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap truncate">
-              SafeTrack EHS
-            </span>
           </div>
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label={t.nav.closeMenu}
-            className="lg:hidden rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="lg:hidden rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 shrink-0"
           >
             <X className="h-5 w-5" />
           </button>
