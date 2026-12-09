@@ -29,6 +29,7 @@ export function saveLanguage(lang: Language): void {
 export interface TranslationDict {
   nav: {
     overview: string;
+    weekly: string;
     records: string;
     gallery: string;
     pending: string;
@@ -47,6 +48,7 @@ export interface TranslationDict {
     breadcrumbPrefix: string;
     titles: {
       overview: string;
+      weekly: string;
       records: string;
       gallery: string;
       pending: string;
@@ -409,12 +411,47 @@ export interface TranslationDict {
     sec4Desc: string;
     footerSignLabel: string;
   };
+  weeklyView: {
+    title: string;
+    subtitle: string;
+    monthLabel: string;
+    weekLabel: string;
+    comparingLabel: string;
+    previousWeekBadge: string;
+    currentWeekBadge: string;
+    printBtn: string;
+    kpiNewTitle: string;
+    kpiNewSub: string;
+    kpiCompletedTitle: string;
+    kpiCompletedSub: string;
+    kpiUnresolvedTitle: string;
+    kpiUnresolvedSub: string;
+    kpiOverdueTitle: string;
+    kpiOverdueSub: string;
+    vsPrevWeek: (prev: number) => string;
+    chartTitle: string;
+    chartSubtitle: string;
+    legendPrevWeek: string;
+    legendCurrentWeek: string;
+    secATitle: (n: number) => string;
+    secASubtitle: string;
+    secAEmpty: string;
+    secBTitle: (n: number) => string;
+    secBSubtitle: string;
+    secBEmpty: string;
+    colPhoto: string;
+    noPhoto: string;
+    printReportTitle: string;
+    printGeneratedAt: string;
+    printMeetingSignOff: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {
   th: {
     nav: {
       overview: 'แดชบอร์ดภาพรวม',
+      weekly: 'สรุปประจำสัปดาห์',
       records: 'รายการตรวจและแก้ไข',
       gallery: 'เทียบภาพ Before / After',
       pending: 'สรุปจุดค้างแก้ไขแยกแผนก',
@@ -433,6 +470,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       breadcrumbPrefix: 'EHS Inspection',
       titles: {
         overview: 'แดชบอร์ดติดตามสภาพความไม่ปลอดภัยและการแก้ไข',
+        weekly: 'สรุปประจำสัปดาห์ (Weekly Comparison)',
         records: 'ตารางรายการตรวจสอบและติดตามการแก้ไข',
         gallery: 'เปรียบเทียบภาพก่อนและหลังแก้ไข (Before / After)',
         pending: 'สรุปจุดค้างแก้ไขแยกแผนก (Pending by Area)',
@@ -930,11 +968,48 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         'หัวหน้าแผนกต้องติดตามความคืบหน้าและรายงานสถานะการดำเนินการแก้ไขต่อ จป. อย่างต่อเนื่องจนกว่าจะปิดรายการครบถ้วนทุกรายการ',
       footerSignLabel: 'ฝ่ายความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (EHS) · Banfert New Material (Thailand) Co.,Ltd.',
     },
+    weeklyView: {
+      title: 'สรุปประจำสัปดาห์ (Weekly Comparison)',
+      subtitle:
+        'เปรียบเทียบผลการตรวจสอบและการแก้ไขรายสัปดาห์เทียบกับสัปดาห์ก่อนหน้าอัตโนมัติ สำหรับใช้ประชุม Safety ประจำสัปดาห์',
+      monthLabel: 'เดือน / ปี',
+      weekLabel: 'สัปดาห์ที่',
+      comparingLabel: 'ช่วงเวลาที่เปรียบเทียบ:',
+      previousWeekBadge: 'สัปดาห์ก่อนหน้า',
+      currentWeekBadge: 'สัปดาห์ที่เลือก',
+      printBtn: 'พิมพ์สรุปประชุมรายสัปดาห์',
+      kpiNewTitle: 'ข้อบกพร่องที่พบใหม่',
+      kpiNewSub: 'พบในสัปดาห์ที่เลือก (ลดลง = ดีขึ้น)',
+      kpiCompletedTitle: 'แก้ไขเสร็จสิ้นในสัปดาห์นี้',
+      kpiCompletedSub: 'ปิดงานในสัปดาห์ที่เลือก (เพิ่มขึ้น = ดีขึ้น)',
+      kpiUnresolvedTitle: 'ยอดคงค้างสะสมทั้งหมด',
+      kpiUnresolvedSub: 'Open / กำลังแก้ไข / เกินกำหนด จนถึงปัจจุบัน',
+      kpiOverdueTitle: 'รายการที่เกินกำหนด (Overdue)',
+      kpiOverdueSub: 'เลยกำหนดแก้ไขตามเกณฑ์ SLA',
+      vsPrevWeek: (prev) => `สัปดาห์ก่อน: ${prev} รายการ`,
+      chartTitle: 'เปรียบเทียบจำนวนข้อบกพร่องรายแผนก (สัปดาห์นี้ vs สัปดาห์ก่อน)',
+      chartSubtitle: 'แยกตามพื้นที่ WHA, ATE, UV, PVC, Other เพื่อดูแนวโน้มแต่ละแผนก',
+      legendPrevWeek: 'สัปดาห์ก่อน (Previous Week)',
+      legendCurrentWeek: 'สัปดาห์นี้ (Selected Week)',
+      secATitle: (n) => `ส่วนที่ A: ประเด็นที่ตรวจพบใหม่ในสัปดาห์นี้ (${n} รายการ)`,
+      secASubtitle: 'รายการทั้งหมดที่ตรวจพบในสัปดาห์ที่เลือก พร้อมรูปภาพย่อ Before',
+      secAEmpty: 'ไม่พบข้อบกพร่องใหม่ในสัปดาห์ที่เลือก',
+      secBTitle: (n) => `ส่วนที่ B: ประเด็นค้างแก้ไขทั้งหมดที่ต้องติดตาม (${n} รายการ)`,
+      secBSubtitle:
+        'เรียงจากรายการเกินกำหนด (Overdue) และระดับวิกฤต/สูง ไว้ด้านบนสุด พร้อมป้ายแจ้งเตือน SLA',
+      secBEmpty: 'ไม่มีรายการค้างแก้ไขคงเหลือในระบบ',
+      colPhoto: 'ภาพ Before',
+      noPhoto: 'ไม่มีภาพ',
+      printReportTitle: 'รายงานสรุปประชุมความปลอดภัยประจำสัปดาห์ (Weekly Safety Briefing)',
+      printGeneratedAt: 'วันที่พิมพ์:',
+      printMeetingSignOff: 'ผู้บันทึกการประชุม / จป. ........................................   ประธานในที่ประชุม ........................................',
+    },
   },
 
   ch: {
     nav: {
       overview: '安全总览仪表板',
+      weekly: '每周对比汇总',
       records: '隐患与整改台账',
       gallery: '整改前后对比图库',
       pending: '各部门待整改汇总',
@@ -953,6 +1028,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       breadcrumbPrefix: 'EHS 安全巡检',
       titles: {
         overview: '不安全状态与整改措施追踪仪表板',
+        weekly: '每周安全对比汇总 (Weekly Comparison)',
         records: '安全隐患检查与整改台账',
         gallery: '整改前后照片对比 (Before / After)',
         pending: '各部门未关闭隐患汇总 (Pending by Area)',
@@ -1417,11 +1493,48 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         '部门主管须持续跟踪并向安全员 (EHS) 汇报整改进度，直至所有在账隐患项目全部整改关闭。',
       footerSignLabel: 'EHS 安全环保部 · 邦弗特新材料（泰国）有限公司 Banfert New Material (Thailand) Co.,Ltd.',
     },
+    weeklyView: {
+      title: '每周安全对比汇总 (Weekly Comparison)',
+      subtitle:
+        '自动与上一周安全巡检及整改数据进行对比，适用于每周安全例会汇报与跟进',
+      monthLabel: '月份 / 年份',
+      weekLabel: '周次',
+      comparingLabel: '对比周期:',
+      previousWeekBadge: '上一周',
+      currentWeekBadge: '当前所选周',
+      printBtn: '打印每周例会汇报',
+      kpiNewTitle: '本周新发现隐患',
+      kpiNewSub: '所选周新发现数量（下降为佳）',
+      kpiCompletedTitle: '本周完成整改数',
+      kpiCompletedSub: '所选周内关闭整改数（上升为佳）',
+      kpiUnresolvedTitle: '累计未关闭总数',
+      kpiUnresolvedSub: '截至目前 Open / 整改中 / 已逾期合计',
+      kpiOverdueTitle: '已逾期项目 (Overdue)',
+      kpiOverdueSub: '超出 SLA 规定期限的项目',
+      vsPrevWeek: (prev) => `上一周: ${prev} 项`,
+      chartTitle: '各区域发现隐患数对比（本周 vs 上周）',
+      chartSubtitle: '按 WHA、ATE、UV、PVC、Other 分部门统计对比',
+      legendPrevWeek: '上一周 (Previous Week)',
+      legendCurrentWeek: '本周 (Selected Week)',
+      secATitle: (n) => `A 部分：本周新发现安全隐患 (${n} 项)`,
+      secASubtitle: '所选周内发现的所有隐患明细及 Before 现场缩略图',
+      secAEmpty: '所选周内未发现新的安全隐患',
+      secBTitle: (n) => `B 部分：全部未关闭待跟踪隐患 (${n} 项)`,
+      secBSubtitle:
+        '按已逾期 (Overdue) 及极高/高风险优先置顶排列，附 SLA 预警等级标识',
+      secBEmpty: '目前暂无未关闭的安全隐患项目',
+      colPhoto: 'Before 照片',
+      noPhoto: '无照片',
+      printReportTitle: '每周安全例会对比汇报单 (Weekly Safety Briefing)',
+      printGeneratedAt: '打印时间:',
+      printMeetingSignOff: '会议记录人 / EHS ........................................   会议主持人 ........................................',
+    },
   },
 
   mm: {
     nav: {
       overview: 'ခြုံငုံသုံးသပ်ချက်',
+      weekly: 'အပတ်စဉ် နှိုင်းယှဉ်ချက်',
       records: 'စစ်ဆေးမှုနှင့် ပြုပြင်မှုစာရင်း',
       gallery: 'Before / After ဓာတ်ပုံနှိုင်းယှဉ်ချက်',
       pending: 'ဌာနအလိုက် မပြီးပြတ်သေးသည့်အချက်များ',
@@ -1440,6 +1553,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       breadcrumbPrefix: 'EHS စစ်ဆေးရေး',
       titles: {
         overview: 'ဘေးကင်းလုံခြုံမှု မရှိသောအခြေအနေနှင့် ပြုပြင်မှု ဒက်ရှ်ဘုတ်',
+        weekly: 'အပတ်စဉ် နှိုင်းယှဉ်ချက် (Weekly Comparison)',
         records: 'စစ်ဆေးတွေ့ရှိချက်နှင့် ပြုပြင်ဆောင်ရွက်မှု ဇယား',
         gallery: 'ပြုပြင်မီနှင့် ပြုပြင်ပြီး ဓာတ်ပုံနှိုင်းယှဉ်ချက်',
         pending: 'ဌာနအလိုက် ပြုပြင်ရန်ကျန်ရှိမှု အနှစ်ချုပ် (Pending by Area)',
@@ -1914,6 +2028,42 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       sec4Desc:
         'ဌာနခေါင်းဆောင်သည် စာရင်းအားလုံး ပြီးစီးပိတ်သိမ်းသည်အထိ EHS အရာရှိထံ စဉ်ဆက်မပြတ် အစီရင်ခံရမည်။',
       footerSignLabel: 'EHS ဌာန · Banfert New Material (Thailand) Co.,Ltd.',
+    },
+    weeklyView: {
+      title: 'အပတ်စဉ် နှိုင်းယှဉ်ချက် (Weekly Comparison)',
+      subtitle:
+        'ရွေးချယ်ထားသောအပတ်နှင့် ယခင်အပတ် စစ်ဆေးတွေ့ရှိချက်များကို အလိုအလျောက်နှိုင်းယှဉ်ပြသသည်',
+      monthLabel: 'လ / နှစ်',
+      weekLabel: 'အပတ်',
+      comparingLabel: 'နှိုင်းယှဉ်သည့်ကာလ:',
+      previousWeekBadge: 'ယခင်အပတ်',
+      currentWeekBadge: 'ရွေးချယ်ထားသည့်အပတ်',
+      printBtn: 'အပတ်စဉ် အစည်းအဝေးအနှစ်ချုပ် ပုံနှိပ်ရန်',
+      kpiNewTitle: 'အသစ်တွေ့ရှိသော ချို့ယွင်းချက်',
+      kpiNewSub: 'ရွေးချယ်ထားသည့်အပတ်အတွင်း (လျော့နည်းလျှင် ကောင်းသည်)',
+      kpiCompletedTitle: 'ယခုအပတ် ပြုပြင်ပြီးစီးမှု',
+      kpiCompletedSub: 'ရွေးချယ်ထားသည့်အပတ်အတွင်း ပြီးစီးမှု (တိုးလာလျှင် ကောင်းသည်)',
+      kpiUnresolvedTitle: 'မပြီးပြတ်သေးသည့် စုစုပေါင်း',
+      kpiUnresolvedSub: 'လက်ရှိအထိ Open / ဆောင်ရွက်ဆဲ / ရက်ကျော် စုစုပေါင်း',
+      kpiOverdueTitle: 'သတ်မှတ်ရက်ကျော်လွန် (Overdue)',
+      kpiOverdueSub: 'SLA သတ်မှတ်ရက် ကျော်လွန်နေသည့်စာရင်း',
+      vsPrevWeek: (prev) => `ယခင်အပတ်: ${prev} ခု`,
+      chartTitle: 'ဌာနအလိုက် တွေ့ရှိချက် နှိုင်းယှဉ်ချက် (ယခုအပတ် vs ယခင်အပတ်)',
+      chartSubtitle: 'WHA, ATE, UV, PVC, Other ဧရိယာအလိုက် နှိုင်းယှဉ်ပြသချက်',
+      legendPrevWeek: 'ယခင်အပတ် (Previous Week)',
+      legendCurrentWeek: 'ယခုအပတ် (Selected Week)',
+      secATitle: (n) => `အပိုင်း A - ယခုအပတ် အသစ်တွေ့ရှိချက်များ (${n} ခု)`,
+      secASubtitle: 'ရွေးချယ်ထားသည့်အပတ်အတွင်း တွေ့ရှိချက်များနှင့် Before ဓာတ်ပုံများ',
+      secAEmpty: 'ရွေးချယ်ထားသည့်အပတ်အတွင်း တွေ့ရှိချက်အသစ် မရှိပါ',
+      secBTitle: (n) => `အပိုင်း B - ဆက်လက်စောင့်ကြည့်ရမည့် မပြီးပြတ်သေးသောစာရင်း (${n} ခု)`,
+      secBSubtitle:
+        'ရက်ကျော်လွန် (Overdue) နှင့် အရေးကြီးအဆင့်များကို ထိပ်ဆုံးတွင်စီ၍ SLA သတိပေးချက်နှင့်အတူ ပြသထားသည်',
+      secBEmpty: 'မပြီးပြတ်သေးသော စာရင်းမရှိပါ',
+      colPhoto: 'Before ပုံ',
+      noPhoto: 'ပုံမရှိ',
+      printReportTitle: 'အပတ်စဉ် ဘေးကင်းရေးအစည်းအဝေး အနှစ်ချုပ် (Weekly Safety Briefing)',
+      printGeneratedAt: 'ပုံနှိပ်သည့်ရက်စွဲ:',
+      printMeetingSignOff: 'မှတ်တမ်းတင်သူ / EHS ........................................   အစည်းအဝေးဥက္ကဋ္ဌ ........................................',
     },
   },
 };

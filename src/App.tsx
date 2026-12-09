@@ -19,10 +19,12 @@ import { PhotoGalleryView } from './components/PhotoGalleryView';
 import { PrintablePendingByAreaReport } from './components/PrintablePendingByAreaReport';
 import { PrintablePolicyView } from './components/PrintablePolicyView';
 import { PrintableReport } from './components/PrintableReport';
+import { PrintableWeeklyBriefing } from './components/PrintableWeeklyBriefing';
 import { PrintReportModal } from './components/PrintReportModal';
 import { RecordDetailModal } from './components/RecordDetailModal';
 import { SafetyPolicyView } from './components/SafetyPolicyView';
 import { Sidebar } from './components/Sidebar';
+import { WeeklyComparisonView } from './components/WeeklyComparisonView';
 import { INITIAL_SAFETY_RECORDS } from './data/seedData';
 import {
   Language,
@@ -50,6 +52,10 @@ import {
   SortField,
 } from './types/safety';
 import { computeEffectiveStatus, recordsToCsv } from './utils/dateUtils';
+import {
+  getLatestActiveWeekPeriod,
+  WeekPeriod,
+} from './utils/weeklyComparison';
 
 const DEFAULT_FILTERS: FilterState = {
   timeMode: 'all',
@@ -107,8 +113,9 @@ export default function App() {
   const [printConfig, setPrintConfig] =
     useState<PrintFilterConfig>(DEFAULT_PRINT_CONFIG);
   const [printTarget, setPrintTarget] = useState<
-    'summary' | 'pending_by_area' | 'policy'
+    'summary' | 'pending_by_area' | 'policy' | 'weekly'
   >('summary');
+  const [weeklyPeriod, setWeeklyPeriod] = useState<WeekPeriod | null>(null);
 
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -178,6 +185,11 @@ export default function App() {
     }
     return Array.from(set).sort((a, b) => b.localeCompare(a));
   }, [normalizedRecords]);
+
+  const activeWeeklyPeriod = useMemo(
+    () => weeklyPeriod ?? getLatestActiveWeekPeriod(normalizedRecords),
+    [weeklyPeriod, normalizedRecords]
+  );
 
   const filteredRecords = useMemo(() => {
     const q = filters.searchQuery.trim().toLowerCase();
@@ -459,6 +471,13 @@ export default function App() {
     }, 150);
   };
 
+  const handlePrintWeekly = () => {
+    setPrintTarget('weekly');
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  };
+
   return (
     <>
       <div
@@ -609,17 +628,19 @@ export default function App() {
             </div>
           )}
 
-          {activeTab !== 'setup' && activeTab !== 'policy' && (
-            <FilterBar
-              filters={filters}
-              onChange={setFilters}
-              availableMonths={availableMonths}
-              onReset={() => setFilters(DEFAULT_FILTERS)}
-              totalMatching={filteredRecords.length}
-              lang={lang}
-              t={t}
-            />
-          )}
+          {activeTab !== 'setup' &&
+            activeTab !== 'policy' &&
+            activeTab !== 'weekly' && (
+              <FilterBar
+                filters={filters}
+                onChange={setFilters}
+                availableMonths={availableMonths}
+                onReset={() => setFilters(DEFAULT_FILTERS)}
+                totalMatching={filteredRecords.length}
+                lang={lang}
+                t={t}
+              />
+            )}
 
           {activeTab === 'overview' && (
             <>
@@ -666,6 +687,19 @@ export default function App() {
                 t={t}
               />
             </>
+          )}
+
+          {activeTab === 'weekly' && (
+            <WeeklyComparisonView
+              records={normalizedRecords}
+              availableMonths={availableMonths}
+              selectedPeriod={activeWeeklyPeriod}
+              onChangePeriod={setWeeklyPeriod}
+              onSelectRecord={setSelectedRecord}
+              onPrintWeekly={handlePrintWeekly}
+              lang={lang}
+              t={t}
+            />
           )}
 
           {activeTab === 'records' && (
@@ -789,6 +823,13 @@ export default function App() {
         />
       ) : printTarget === 'policy' ? (
         <PrintablePolicyView lang={lang} t={t} />
+      ) : printTarget === 'weekly' ? (
+        <PrintableWeeklyBriefing
+          records={normalizedRecords}
+          selectedPeriod={activeWeeklyPeriod}
+          lang={lang}
+          t={t}
+        />
       ) : (
         <PrintableReport
           records={normalizedRecords}

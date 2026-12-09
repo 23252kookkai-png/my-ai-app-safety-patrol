@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  CalendarRange,
   ClipboardList,
   Database,
   Images,
@@ -47,6 +48,11 @@ export function Sidebar({
       id: 'overview',
       label: t.nav.overview,
       icon: BarChart3,
+    },
+    {
+      id: 'weekly',
+      label: t.nav.weekly,
+      icon: CalendarRange,
     },
     {
       id: 'records',
