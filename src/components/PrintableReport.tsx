@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { Language, TranslationDict } from '../i18n/translations';
 import { PrintFilterConfig, SafetyRecord } from '../types/safety';
+import { computeAreaRankings } from '../utils/areaRanking';
 import { formatDisplayDate, formatMonthYearLabel } from '../utils/dateUtils';
+import { getGradeBadgeStyle } from './AreaRankingTable';
 import { filterRecordsForPrint } from './PrintReportModal';
 
 interface PrintableReportProps {
@@ -29,6 +31,11 @@ export function PrintableReport({
     const closureRate = total > 0 ? Math.round((completed / total) * 100) : 0;
     return { total, completed, pending, closureRate };
   }, [reportRows]);
+
+  const areaRankings = useMemo(
+    () => computeAreaRankings(reportRows),
+    [reportRows]
+  );
 
   const periodDescription = useMemo(() => {
     if (config.timeMode === 'all') return t.printModal.timeAll;
@@ -158,6 +165,133 @@ export function PrintableReport({
             {summary.closureRate}%
           </div>
         </div>
+      </div>
+
+      {/* Area Ranking & Grading Summary Table */}
+      <div className="mb-3 print-avoid-break">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <div className="text-[11px] font-bold text-[#1B3B6F]">
+            {t.areaRanking.title}
+          </div>
+          <div className="text-[9px] text-slate-600">
+            {t.areaRanking.legendTitle} {t.areaRanking.gradeCriteria.A} ·{' '}
+            {t.areaRanking.gradeCriteria.B} · {t.areaRanking.gradeCriteria.C} ·{' '}
+            {t.areaRanking.gradeCriteria.D}
+          </div>
+        </div>
+        <table className="print-table border border-slate-300 text-[10px]">
+          <thead>
+            <tr className="bg-[#1B3B6F] text-white">
+              <th className="border border-slate-300 px-2 py-1 text-center w-[7%]">
+                {t.areaRanking.colRank}
+              </th>
+              <th className="border border-slate-300 px-2 py-1 text-left w-[15%]">
+                {t.areaRanking.colArea}
+              </th>
+              <th className="border border-slate-300 px-2 py-1 text-right w-[10%]">
+                {t.areaRanking.colTotal}
+              </th>
+              <th className="border border-slate-300 px-2 py-1 text-left w-[18%]">
+                {t.areaRanking.colCompletedPending}
+              </th>
+              <th className="border border-slate-300 px-2 py-1 text-left w-[30%]">
+                {t.areaRanking.colProgress}
+              </th>
+              <th className="border border-slate-300 px-2 py-1 text-center w-[20%]">
+                {t.areaRanking.colGrade}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {areaRankings.map((row) => {
+              const completedPct =
+                row.total > 0 ? (row.completed / row.total) * 100 : 0;
+              const openInProgPct =
+                row.total > 0 ? (row.inProgressOrOpen / row.total) * 100 : 0;
+              const overduePct =
+                row.total > 0 ? (row.overdue / row.total) * 100 : 0;
+
+              return (
+                <tr key={row.area}>
+                  <td className="border border-slate-300 px-2 py-1 text-center font-mono-tabular font-bold text-[#1B3B6F]">
+                    #{row.rank}
+                  </td>
+                  <td className="border border-slate-300 px-2 py-1 font-semibold text-slate-900">
+                    {row.area}
+                  </td>
+                  <td className="border border-slate-300 px-2 py-1 text-right font-mono-tabular font-bold text-[#1B3B6F]">
+                    {row.total}
+                  </td>
+                  <td className="border border-slate-300 px-2 py-1 font-mono-tabular">
+                    {row.total > 0 ? (
+                      <span>
+                        <strong className="text-emerald-700">
+                          {row.completed}
+                        </strong>
+                        {' / '}
+                        <strong className="text-[#B91C1C]">{row.pending}</strong>
+                        {row.overdue > 0 && (
+                          <span className="text-[9px] text-[#B91C1C]">
+                            {' '}
+                            ({t.areaRanking.overdueShort(row.overdue)})
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">
+                        {t.areaRanking.noFindings}
+                      </span>
+                    )}
+                  </td>
+                  <td className="border border-slate-300 px-2 py-1">
+                    {row.total > 0 && row.closureRate !== null ? (
+                      <div className="flex items-center gap-2">
+                        <div className="h-2.5 flex-1 bg-slate-200 rounded-full overflow-hidden flex">
+                          {completedPct > 0 && (
+                            <div
+                              style={{ width: `${completedPct}%` }}
+                              className="h-full bg-emerald-600"
+                            />
+                          )}
+                          {openInProgPct > 0 && (
+                            <div
+                              style={{ width: `${openInProgPct}%` }}
+                              className="h-full bg-amber-400"
+                            />
+                          )}
+                          {overduePct > 0 && (
+                            <div
+                              style={{ width: `${overduePct}%` }}
+                              className="h-full bg-red-600"
+                            />
+                          )}
+                        </div>
+                        <span className="w-11 text-right font-mono-tabular font-bold text-[#1B3B6F] shrink-0">
+                          {row.closureRate.toFixed(1)}%
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-slate-400 font-mono-tabular">—</span>
+                    )}
+                  </td>
+                  <td className="border border-slate-300 px-2 py-1 text-center">
+                    {row.grade === 'N/A' ? (
+                      <span className="font-mono-tabular text-slate-400">-</span>
+                    ) : (
+                      <span
+                        className={`inline-block rounded px-2 py-0.5 text-[9px] font-semibold whitespace-nowrap ${getGradeBadgeStyle(
+                          row.grade
+                        )}`}
+                      >
+                        {t.areaRanking.grades[row.grade]}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
       {/* Inspection Data Table with Before / After Thumbnails */}

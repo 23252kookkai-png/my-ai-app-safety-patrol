@@ -309,6 +309,34 @@ export interface TranslationDict {
     sigDateLabel: string;
     emptyRows: string;
   };
+  areaRanking: {
+    title: string;
+    subtitle: string;
+    colRank: string;
+    colArea: string;
+    colTotal: string;
+    colCompletedPending: string;
+    colProgress: string;
+    colGrade: string;
+    completedShort: string;
+    pendingShort: string;
+    overdueShort: (n: number) => string;
+    noFindings: string;
+    legendTitle: string;
+    grades: {
+      A: string;
+      B: string;
+      C: string;
+      D: string;
+      'N/A': string;
+    };
+    gradeCriteria: {
+      A: string;
+      B: string;
+      C: string;
+      D: string;
+    };
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {
@@ -671,6 +699,35 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       sigDateLabel: 'วันที่ ......./......./.............',
       emptyRows: 'ไม่มีรายการตรวจสอบตามเงื่อนไขที่เลือก',
     },
+    areaRanking: {
+      title: 'ตารางจัดอันดับและประเมินเกรดผลการดำเนินงานแยกตามแผนก/พื้นที่ (Area Ranking & Grading)',
+      subtitle:
+        'เรียงจากแผนกที่พบปัญหามากที่สุดไปน้อยที่สุด (หากเท่ากันเรียงตาม % ปิดงานน้อยไปมาก) — คลิกแถวเพื่อกรองพื้นที่',
+      colRank: 'อันดับ',
+      colArea: 'แผนก / พื้นที่',
+      colTotal: 'พบทั้งหมด',
+      colCompletedPending: 'แก้ไขเสร็จ / ค้างดำเนินการ',
+      colProgress: 'สัดส่วนการแก้ไข & อัตราปิดงาน',
+      colGrade: 'เกรดประเมิน',
+      completedShort: 'เสร็จแล้ว',
+      pendingShort: 'ค้างแก้ไข',
+      overdueShort: (n) => `เกินกำหนด ${n}`,
+      noFindings: 'ไม่มีรายการพบปัญหา',
+      legendTitle: 'เกณฑ์การตัดเกรด:',
+      grades: {
+        A: 'เกรด A · ดีเยี่ยม',
+        B: 'เกรด B · ดี',
+        C: 'เกรด C · ปานกลาง / ควรติดตาม',
+        D: 'เกรด D · ต้องเร่งแก้ไขด่วน',
+        'N/A': '-',
+      },
+      gradeCriteria: {
+        A: 'A: 90–100%',
+        B: 'B: 75–89%',
+        C: 'C: 50–74%',
+        D: 'D: <50%',
+      },
+    },
   },
 
   ch: {
@@ -999,6 +1056,35 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       sigApprover: '审批人 (EHS Manager)',
       sigDateLabel: '日期 ......./......./.............',
       emptyRows: '所选条件下暂无巡检记录',
+    },
+    areaRanking: {
+      title: '各区域安全整改绩效排名与评级 (Area Ranking & Grading)',
+      subtitle:
+        '按发现隐患总数从高到低排序，总数相同时按关闭率从低到高排序 — 点击行可快速筛选该区域',
+      colRank: '排名',
+      colArea: '部门 / 区域',
+      colTotal: '发现总数',
+      colCompletedPending: '已完成 / 未完成',
+      colProgress: '整改进度对比与关闭率',
+      colGrade: '绩效评级',
+      completedShort: '已完成',
+      pendingShort: '未完成',
+      overdueShort: (n) => `逾期 ${n}`,
+      noFindings: '暂无隐患记录',
+      legendTitle: '评级标准:',
+      grades: {
+        A: 'A 级 · 优秀',
+        B: 'B 级 · 良好',
+        C: 'C 级 · 一般 / 需跟进',
+        D: 'D 级 · 需加紧整改',
+        'N/A': '-',
+      },
+      gradeCriteria: {
+        A: 'A: 90–100%',
+        B: 'B: 75–89%',
+        C: 'C: 50–74%',
+        D: 'D: <50%',
+      },
     },
   },
 
@@ -1339,6 +1425,35 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       sigApprover: 'အတည်ပြုသူ (EHS Manager)',
       sigDateLabel: 'ရက်စွဲ ......./......./.............',
       emptyRows: 'ရွေးချယ်ထားသော အခြေအနေအတွင်း စာရင်းမရှိပါ',
+    },
+    areaRanking: {
+      title: 'ဧရိယာ/ဌာနအလိုက် စွမ်းဆောင်ရည် အဆင့်သတ်မှတ်ချက်နှင့် အကဲဖြတ်ဇယား (Area Ranking & Grading)',
+      subtitle:
+        'တွေ့ရှိမှုအများဆုံးမှ အနည်းဆုံးသို့ စီထားပြီး တူညီပါက ပြီးစီးမှုနှုန်းအနည်းဆုံးကို ဦးစားပေးဖော်ပြသည်',
+      colRank: 'အဆင့်',
+      colArea: 'ဌာန / ဧရိယာ',
+      colTotal: 'တွေ့ရှိမှုစုစုပေါင်း',
+      colCompletedPending: 'ပြီးစီး / ကျန်ရှိ',
+      colProgress: 'ပြီးစီးမှုအချိုးနှင့် ရာခိုင်နှုန်း',
+      colGrade: 'အဆင့်သတ်မှတ်ချက်',
+      completedShort: 'ပြီးစီး',
+      pendingShort: 'ကျန်ရှိ',
+      overdueShort: (n) => `ရက်ကျော် ${n}`,
+      noFindings: 'တွေ့ရှိချက်မရှိပါ',
+      legendTitle: 'အဆင့်သတ်မှတ်ချက်:',
+      grades: {
+        A: 'အဆင့် A · အထူးကောင်းမွန်',
+        B: 'အဆင့် B · ကောင်းမွန်',
+        C: 'အဆင့် C · အလယ်အလတ် / စောင့်ကြည့်ရန်',
+        D: 'အဆင့် D · အမြန်ပြုပြင်ရန်',
+        'N/A': '-',
+      },
+      gradeCriteria: {
+        A: 'A: 90–100%',
+        B: 'B: 75–89%',
+        C: 'C: 50–74%',
+        D: 'D: <50%',
+      },
     },
   },
 };

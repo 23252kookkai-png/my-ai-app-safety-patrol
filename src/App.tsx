@@ -8,6 +8,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { AnalyticsCharts } from './components/AnalyticsCharts';
+import { AreaRankingTable } from './components/AreaRankingTable';
 import { FilterBar } from './components/FilterBar';
 import { GoogleSheetsSetupView } from './components/GoogleSheetsSetupView';
 import { InspectionTable } from './components/InspectionTable';
@@ -568,6 +569,15 @@ export default function App() {
                   setFilters((prev) => ({ ...prev, area }))
                 }
                 timeMode={filters.timeMode}
+                t={t}
+              />
+
+              <AreaRankingTable
+                records={filteredRecords}
+                selectedArea={filters.area}
+                onSelectArea={(area) =>
+                  setFilters((prev) => ({ ...prev, area }))
+                }
                 t={t}
               />
 
