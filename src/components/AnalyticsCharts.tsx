@@ -118,10 +118,10 @@ export function AnalyticsCharts({
 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+      <div className="lg:col-span-7 bg-white/95 border border-blue-100 rounded-xl p-5 flex flex-col justify-between shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-[#1B3B6F]">
               {t.charts.areaTitle}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -171,12 +171,12 @@ export function AnalyticsCharts({
                 onMouseLeave={() => setHoveredArea(null)}
                 className={`w-full text-left rounded-lg p-2 -mx-2 transition-colors ${
                   isSelected
-                    ? 'bg-blue-50/70 ring-1 ring-blue-200'
-                    : 'hover:bg-slate-50'
+                    ? 'bg-blue-50/90 ring-1 ring-[#1B3B6F]/30'
+                    : 'hover:bg-blue-50/40'
                 } ${isDimmed ? 'opacity-50' : 'opacity-100'}`}
               >
                 <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-[#1B3B6F]">
                     {stat.area}
                   </span>
                   <span className="font-mono-tabular text-slate-600">
@@ -241,10 +241,10 @@ export function AnalyticsCharts({
         </div>
       </div>
 
-      <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+      <div className="lg:col-span-5 bg-white/95 border border-blue-100 rounded-xl p-5 flex flex-col justify-between shadow-xs">
         <div className="flex items-center justify-between gap-2 mb-4">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-[#1B3B6F]">
               {rightView === 'distribution'
                 ? t.charts.distributionTitle
                 : t.charts.trendTitle(
@@ -257,14 +257,14 @@ export function AnalyticsCharts({
                 : t.charts.trendSubtitle}
             </p>
           </div>
-          <div className="inline-flex p-0.5 bg-slate-100 rounded-lg shrink-0">
+          <div className="inline-flex p-0.5 bg-blue-50/80 border border-blue-100 rounded-lg shrink-0">
             <button
               type="button"
               onClick={() => setRightView('distribution')}
               className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 rightView === 'distribution'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#1B3B6F] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#1B3B6F]'
               }`}
             >
               {t.charts.tabDistribution}
@@ -274,8 +274,8 @@ export function AnalyticsCharts({
               onClick={() => setRightView('trend')}
               className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 rightView === 'trend'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#1B3B6F] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#1B3B6F]'
               }`}
             >
               {t.charts.tabTrend}
@@ -326,7 +326,7 @@ export function AnalyticsCharts({
                     })}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-xl font-bold font-mono-tabular text-slate-900">
+                  <span className="text-xl font-bold font-mono-tabular text-[#1B3B6F]">
                     {totalCount}
                   </span>
                   <span className="text-[11px] text-slate-500">
@@ -369,8 +369,8 @@ export function AnalyticsCharts({
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100">
-              <div className="text-xs font-semibold text-slate-700 mb-2.5">
+            <div className="pt-4 border-t border-blue-100">
+              <div className="text-xs font-semibold text-[#1B3B6F] mb-2.5">
                 {t.charts.riskBreakdownTitle}
               </div>
               <div className="grid grid-cols-2 gap-2.5">
@@ -380,22 +380,22 @@ export function AnalyticsCharts({
                     totalCount > 0 ? Math.round((count / totalCount) * 100) : 0;
                   const fillColor =
                     level === 'Critical'
-                      ? 'bg-red-600'
+                      ? 'bg-[#B91C1C]'
                       : level === 'High'
                         ? 'bg-orange-500'
                         : level === 'Medium'
                           ? 'bg-amber-400'
-                          : 'bg-slate-400';
+                          : 'bg-[#1B3B6F]';
                   return (
                     <div
                       key={level}
-                      className="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2"
+                      className="rounded-lg border border-blue-100 bg-blue-50/40 px-3 py-2"
                     >
                       <div className="flex items-center justify-between text-xs gap-1">
                         <span className="font-medium text-slate-700 truncate">
                           {t.riskLabels[level]}
                         </span>
-                        <span className="font-mono-tabular font-semibold text-slate-900 shrink-0">
+                        <span className="font-mono-tabular font-semibold text-[#1B3B6F] shrink-0">
                           {count}
                         </span>
                       </div>

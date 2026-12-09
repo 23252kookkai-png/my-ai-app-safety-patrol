@@ -35,8 +35,8 @@ export function KpiStrip({
       value: total,
       unit: t.kpi.unitItems,
       icon: ClipboardList,
-      tone: 'text-slate-900',
-      iconTone: 'text-slate-600',
+      tone: 'text-[#1B3B6F]',
+      iconTone: 'text-[#1B3B6F]',
       onClick: () => onQuickStatusFilter?.('ALL'),
     },
     {
@@ -55,8 +55,8 @@ export function KpiStrip({
       value: inProgressOrOpen,
       unit: t.kpi.unitItems,
       icon: Clock,
-      tone: 'text-blue-700',
-      iconTone: 'text-blue-600',
+      tone: 'text-[#1B3B6F]',
+      iconTone: 'text-blue-700',
       onClick: () => onQuickStatusFilter?.('In Progress'),
     },
     {
@@ -65,8 +65,8 @@ export function KpiStrip({
       value: overdue,
       unit: t.kpi.unitItems,
       icon: AlertOctagon,
-      tone: overdue > 0 ? 'text-red-700' : 'text-slate-700',
-      iconTone: overdue > 0 ? 'text-red-600' : 'text-slate-400',
+      tone: overdue > 0 ? 'text-[#B91C1C]' : 'text-slate-700',
+      iconTone: overdue > 0 ? 'text-[#B91C1C]' : 'text-slate-400',
       onClick: () => onQuickStatusFilter?.('Overdue'),
     },
     {
@@ -75,8 +75,8 @@ export function KpiStrip({
       value: `${closureRate.toFixed(1)}%`,
       unit: `${completed}/${total}`,
       icon: TrendingUp,
-      tone: closureRate >= 75 ? 'text-emerald-700' : 'text-slate-900',
-      iconTone: closureRate >= 75 ? 'text-emerald-600' : 'text-blue-600',
+      tone: closureRate >= 75 ? 'text-[#1B3B6F]' : 'text-[#B91C1C]',
+      iconTone: closureRate >= 75 ? 'text-[#1B3B6F]' : 'text-[#B91C1C]',
       onClick: undefined,
     },
   ];
@@ -95,9 +95,9 @@ export function KpiStrip({
             type="button"
             onClick={card.onClick}
             disabled={!interactive}
-            className={`text-left bg-white border border-slate-200 rounded-xl p-4 transition-colors ${
+            className={`text-left bg-white/95 border border-blue-100 rounded-xl p-4 transition-colors ${
               interactive
-                ? 'hover:border-slate-300 hover:bg-slate-50/60 cursor-pointer'
+                ? 'hover:border-blue-300 hover:bg-white cursor-pointer'
                 : 'cursor-default'
             }`}
           >

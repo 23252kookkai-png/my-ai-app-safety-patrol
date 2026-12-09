@@ -77,23 +77,23 @@ export function GoogleSheetsSetupView({
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <section className="bg-white/95 border border-blue-100 rounded-xl p-5 space-y-4 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-blue-100">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-[#1B3B6F]">
               {t.setup.title}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">{t.setup.subtitle}</p>
           </div>
 
-          <div className="inline-flex p-1 bg-slate-100 rounded-lg shrink-0 self-start">
+          <div className="inline-flex p-1 bg-blue-50/80 border border-blue-100 rounded-lg shrink-0 self-start">
             <button
               type="button"
               onClick={handleSwitchLocal}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 config.mode === 'local'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#1B3B6F] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#1B3B6F]'
               }`}
             >
               {t.setup.modeLocal}
@@ -111,8 +111,8 @@ export function GoogleSheetsSetupView({
               }}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 config.mode === 'apps_script'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#1B3B6F] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#1B3B6F]'
               }`}
             >
               {t.setup.modeSheets}
@@ -140,7 +140,7 @@ export function GoogleSheetsSetupView({
             <button
               type="submit"
               disabled={syncing || !urlInput.trim()}
-              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-slate-900 text-xs sm:text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-[#1B3B6F] text-xs sm:text-sm font-medium text-white hover:bg-[#152E58] disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               {syncing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -154,7 +154,7 @@ export function GoogleSheetsSetupView({
                 type="button"
                 onClick={onSyncNow}
                 disabled={syncing}
-                className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg border border-blue-200 bg-white text-xs sm:text-sm font-medium text-[#1B3B6F] hover:bg-blue-50 whitespace-nowrap shrink-0"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`}
@@ -192,7 +192,7 @@ export function GoogleSheetsSetupView({
             <button
               type="button"
               onClick={onExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-medium text-[#1B3B6F] hover:bg-blue-50"
             >
               <Download className="h-3.5 w-3.5" />
               {t.setup.exportCsvBtn}
@@ -204,7 +204,7 @@ export function GoogleSheetsSetupView({
                   <button
                     type="button"
                     onClick={() => setConfirmReset(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-white text-xs font-medium text-[#B91C1C] hover:bg-red-50"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     {t.setup.resetDemoBtn}
@@ -217,14 +217,14 @@ export function GoogleSheetsSetupView({
                         onResetDemoData();
                         setConfirmReset(false);
                       }}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-900 text-xs font-medium text-white"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#B91C1C] text-xs font-medium text-white hover:bg-[#991B1B]"
                     >
                       {t.setup.confirmResetBtn}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
-                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600"
+                      className="px-2.5 py-1.5 rounded-lg border border-blue-200 text-xs text-[#1B3B6F] hover:bg-blue-50"
                     >
                       {t.setup.cancelBtn}
                     </button>
@@ -236,10 +236,10 @@ export function GoogleSheetsSetupView({
         </div>
       </section>
 
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <section className="bg-white/95 border border-blue-100 rounded-xl p-5 space-y-4 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-[#1B3B6F]">
               {t.setup.guideTitle}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -250,7 +250,7 @@ export function GoogleSheetsSetupView({
             href="https://sheets.new"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-blue-700 hover:bg-blue-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 text-xs font-medium text-[#1B3B6F] hover:bg-blue-50"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             {t.setup.createSheetBtn}
@@ -300,7 +300,7 @@ export function GoogleSheetsSetupView({
             <button
               type="button"
               onClick={handleCopyCode}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-xs font-medium text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B3B6F] text-xs font-medium text-white hover:bg-[#152E58]"
             >
               {copiedCode ? (
                 <>
@@ -321,10 +321,10 @@ export function GoogleSheetsSetupView({
         </div>
       </section>
 
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-white/95 border border-blue-100 rounded-xl overflow-hidden shadow-xs">
+        <div className="px-5 py-3.5 border-b border-blue-100 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-[#1B3B6F]">
               {t.setup.schemaTitle}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -334,7 +334,7 @@ export function GoogleSheetsSetupView({
           <button
             type="button"
             onClick={handleCopyHeaders}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-medium text-[#1B3B6F] hover:bg-blue-50"
           >
             {copiedHeaders ? (
               <>
@@ -353,7 +353,7 @@ export function GoogleSheetsSetupView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+              <tr className="bg-blue-50/80 border-b border-blue-100 text-[#1B3B6F] font-semibold">
                 <th className="py-2.5 pl-5 pr-3">{t.setup.colLetter}</th>
                 <th className="py-2.5 px-3">{t.setup.colHeader}</th>
                 <th className="py-2.5 px-3">{t.setup.colDesc}</th>
@@ -362,11 +362,11 @@ export function GoogleSheetsSetupView({
             </thead>
             <tbody className="divide-y divide-slate-100">
               {t.setup.schemaRows.map((item, idx) => (
-                <tr key={item.col} className="hover:bg-slate-50/70">
+                <tr key={item.col} className="hover:bg-blue-50/40">
                   <td className="py-2 pl-5 pr-3 font-mono-tabular text-slate-500">
                     {String.fromCharCode(65 + idx)}
                   </td>
-                  <td className="py-2 px-3 font-mono-tabular font-semibold text-slate-900 whitespace-nowrap">
+                  <td className="py-2 px-3 font-mono-tabular font-semibold text-[#1B3B6F] whitespace-nowrap">
                     {item.col}
                   </td>
                   <td className="py-2 px-3 text-slate-700">{item.desc}</td>

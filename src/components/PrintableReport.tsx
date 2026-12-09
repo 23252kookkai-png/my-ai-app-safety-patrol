@@ -75,7 +75,7 @@ export function PrintableReport({
       className="hidden print:block bg-white text-slate-900 w-full text-[11px] leading-snug"
     >
       {/* Header Banner */}
-      <div className="border-b-2 border-slate-900 pb-3 mb-3 flex items-start justify-between gap-4">
+      <div className="border-t-4 border-t-[#B91C1C] border-b-2 border-b-[#1B3B6F] pt-2 pb-3 mb-3 flex items-start justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-3">
             <img
@@ -84,7 +84,7 @@ export function PrintableReport({
               className="h-7 w-auto object-contain shrink-0"
             />
             <div className="text-[11px] leading-tight">
-              <div className="font-bold text-slate-900">
+              <div className="font-bold text-[#1B3B6F]">
                 邦弗特新材料（泰国）有限公司
               </div>
               <div className="font-medium text-slate-700">
@@ -92,7 +92,7 @@ export function PrintableReport({
               </div>
             </div>
           </div>
-          <h1 className="text-base font-bold text-slate-900 pt-0.5">
+          <h1 className="text-base font-bold text-[#1B3B6F] pt-0.5">
             {t.printReport.reportTitle}
           </h1>
           <p className="text-[11px] text-slate-600">
@@ -126,11 +126,11 @@ export function PrintableReport({
 
       {/* Summary KPI Strip */}
       <div className="grid grid-cols-4 gap-2.5 mb-3 print-avoid-break">
-        <div className="border border-slate-300 rounded px-3 py-2 bg-slate-50">
+        <div className="border border-blue-200 rounded px-3 py-2 bg-blue-50/40">
           <div className="text-[10px] text-slate-600">
             {t.printReport.summaryTotal}
           </div>
-          <div className="text-base font-bold text-slate-900 font-mono-tabular">
+          <div className="text-base font-bold text-[#1B3B6F] font-mono-tabular">
             {summary.total}
           </div>
         </div>
@@ -142,19 +142,19 @@ export function PrintableReport({
             {summary.completed}
           </div>
         </div>
-        <div className="border border-amber-300 rounded px-3 py-2 bg-amber-50/70">
-          <div className="text-[10px] text-amber-800">
+        <div className="border border-red-200 rounded px-3 py-2 bg-red-50/60">
+          <div className="text-[10px] text-[#B91C1C]">
             {t.printReport.summaryPending}
           </div>
-          <div className="text-base font-bold text-amber-900 font-mono-tabular">
+          <div className="text-base font-bold text-[#B91C1C] font-mono-tabular">
             {summary.pending}
           </div>
         </div>
-        <div className="border border-slate-300 rounded px-3 py-2 bg-slate-50">
+        <div className="border border-blue-200 rounded px-3 py-2 bg-blue-50/40">
           <div className="text-[10px] text-slate-600">
             {t.printReport.summaryClosureRate}
           </div>
-          <div className="text-base font-bold text-slate-900 font-mono-tabular">
+          <div className="text-base font-bold text-[#1B3B6F] font-mono-tabular">
             {summary.closureRate}%
           </div>
         </div>
@@ -168,7 +168,7 @@ export function PrintableReport({
       ) : (
         <table className="print-table border border-slate-300 text-[10px]">
           <thead>
-            <tr className="bg-slate-900 text-white">
+            <tr className="bg-[#1B3B6F] text-white">
               <th className="border border-slate-300 px-2 py-1.5 text-left w-[12%]">
                 {t.printReport.colIdDate}
               </th>

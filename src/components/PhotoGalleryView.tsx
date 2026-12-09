@@ -33,21 +33,21 @@ export function PhotoGalleryView({
 
   return (
     <section className="space-y-4">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white/95 border border-blue-100 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-[#1B3B6F]">
             {t.gallery.title}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">{t.gallery.subtitle}</p>
         </div>
-        <div className="inline-flex p-1 bg-slate-100 rounded-lg shrink-0 self-start">
+        <div className="inline-flex p-1 bg-blue-50/80 border border-blue-100 rounded-lg shrink-0 self-start">
           <button
             type="button"
             onClick={() => setFilterMode('with_photos')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               filterMode === 'with_photos'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#1B3B6F] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#1B3B6F]'
             }`}
           >
             {t.gallery.withPhotosOnly(photosCount)}
@@ -57,8 +57,8 @@ export function PhotoGalleryView({
             onClick={() => setFilterMode('all')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               filterMode === 'all'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#1B3B6F] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#1B3B6F]'
             }`}
           >
             {t.gallery.allItems(records.length)}
@@ -67,7 +67,7 @@ export function PhotoGalleryView({
       </div>
 
       {visibleRecords.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
+        <div className="bg-white/95 border border-blue-100 rounded-xl p-10 text-center text-sm text-slate-500 shadow-xs">
           {t.gallery.empty}
         </div>
       ) : (
@@ -76,11 +76,11 @@ export function PhotoGalleryView({
             <article
               key={r.id}
               onClick={() => onSelectRecord(r)}
-              className="bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-300 transition-colors cursor-pointer flex flex-col"
+              className="bg-white/95 border border-blue-100 rounded-xl overflow-hidden hover:border-blue-300 transition-colors cursor-pointer flex flex-col shadow-xs"
             >
-              <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div className="px-4 py-3 border-b border-blue-100 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs min-w-0">
-                  <span className="font-mono-tabular font-bold text-slate-900">
+                  <span className="font-mono-tabular font-bold text-[#1B3B6F]">
                     {r.id}
                   </span>
                   <span className="text-slate-300">·</span>
@@ -98,9 +98,9 @@ export function PhotoGalleryView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-px bg-slate-200">
+              <div className="grid grid-cols-2 gap-px bg-blue-100">
                 <div className="bg-slate-100 relative aspect-4/3">
-                  <span className="absolute top-2 left-2 z-10 rounded bg-slate-900/80 px-2 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="absolute top-2 left-2 z-10 rounded bg-[#B91C1C]/90 px-2 py-0.5 text-[10px] font-semibold text-white">
                     BEFORE
                   </span>
                   {r.beforeImageUrl ? (
@@ -119,7 +119,7 @@ export function PhotoGalleryView({
                 </div>
 
                 <div className="bg-slate-100 relative aspect-4/3">
-                  <span className="absolute top-2 left-2 z-10 rounded bg-emerald-700/90 px-2 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="absolute top-2 left-2 z-10 rounded bg-[#1B3B6F]/90 px-2 py-0.5 text-[10px] font-semibold text-white">
                     AFTER
                   </span>
                   {r.afterImageUrl ? (
@@ -149,11 +149,11 @@ export function PhotoGalleryView({
                     </p>
                   )}
                 </div>
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <div className="pt-2 border-t border-blue-100 flex items-center justify-between text-xs text-slate-500">
                   <span>
                     {t.gallery.assigneePrefix} {r.assignee || '—'}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-medium text-blue-700">
+                  <span className="inline-flex items-center gap-1 font-medium text-[#1B3B6F]">
                     <Maximize2 className="h-3.5 w-3.5" />
                     {t.gallery.zoomUpdate}
                   </span>

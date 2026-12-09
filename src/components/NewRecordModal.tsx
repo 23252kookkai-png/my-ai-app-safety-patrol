@@ -205,12 +205,13 @@ export function NewRecordModal({
       aria-modal="true"
       aria-labelledby="new-record-title"
     >
-      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div className="bg-white border border-blue-100 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
+        <div className="h-1 w-full bg-gradient-to-r from-[#B91C1C] via-[#B91C1C] to-[#1B3B6F] shrink-0" />
+        <div className="px-5 py-4 border-b border-blue-100 flex items-center justify-between">
           <div>
             <h2
               id="new-record-title"
-              className="text-base font-bold text-slate-900"
+              className="text-base font-bold text-[#1B3B6F]"
             >
               {t.newModal.title}
             </h2>
@@ -413,10 +414,10 @@ export function NewRecordModal({
             }}
             className={`border rounded-xl p-3.5 space-y-2.5 outline-none transition-all ${
               dragOver
-                ? 'border-blue-600 ring-2 ring-blue-500/40 bg-blue-50/50'
+                ? 'border-[#1B3B6F] ring-2 ring-[#1B3B6F]/30 bg-blue-50/50'
                 : pasteReady
-                  ? 'border-blue-500 ring-2 ring-blue-500/20 bg-slate-50/50'
-                  : 'border-slate-200 bg-slate-50/50'
+                  ? 'border-[#1B3B6F] ring-2 ring-[#1B3B6F]/20 bg-blue-50/30'
+                  : 'border-blue-100 bg-blue-50/20'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -528,18 +529,18 @@ export function NewRecordModal({
             )}
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-blue-100 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="px-4 py-2 rounded-lg border border-blue-200 bg-white text-xs sm:text-sm font-medium text-[#1B3B6F] hover:bg-blue-50"
             >
               {t.newModal.cancel}
             </button>
             <button
               type="submit"
               disabled={saving || uploading}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-slate-900 text-xs sm:text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#B91C1C] text-xs sm:text-sm font-medium text-white hover:bg-[#991B1B] disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

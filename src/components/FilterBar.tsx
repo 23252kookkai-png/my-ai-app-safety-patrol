@@ -56,12 +56,12 @@ export function FilterBar({
     filters.searchQuery.trim() !== '';
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4 space-y-3.5">
+    <section className="bg-white/95 border border-blue-100 rounded-xl p-4 space-y-3.5">
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
-            className="inline-flex items-center p-1 bg-slate-100 rounded-lg"
+            className="inline-flex items-center p-1 bg-blue-50/80 border border-blue-100 rounded-lg"
           >
             {(
               [
@@ -76,8 +76,8 @@ export function FilterBar({
                 onClick={() => setTimeMode(opt.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   filters.timeMode === opt.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#1B3B6F] text-white shadow-xs'
+                    : 'text-[#1B3B6F]/75 hover:text-[#1B3B6F]'
                 }`}
               >
                 {opt.label}
@@ -132,15 +132,15 @@ export function FilterBar({
 
         <div
           role="group"
-          className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg"
+          className="flex flex-wrap items-center gap-1 p-1 bg-blue-50/80 border border-blue-100 rounded-lg"
         >
           <button
             type="button"
             onClick={() => onChange({ ...filters, area: 'ALL' })}
             className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
               filters.area === 'ALL'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#1B3B6F] text-white shadow-xs'
+                : 'text-[#1B3B6F]/75 hover:text-[#1B3B6F]'
             }`}
           >
             {t.filter.allAreas}
@@ -152,8 +152,8 @@ export function FilterBar({
               onClick={() => onChange({ ...filters, area })}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 filters.area === area
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#1B3B6F] text-white shadow-xs'
+                  : 'text-[#1B3B6F]/75 hover:text-[#1B3B6F]'
               }`}
             >
               {area}
@@ -217,14 +217,14 @@ export function FilterBar({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-red-200 bg-white text-xs font-medium text-[#B91C1C] hover:bg-red-50 whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>{t.filter.resetFilters}</span>
             </button>
           )}
 
-          <span className="text-xs text-slate-500 font-mono-tabular whitespace-nowrap ml-auto md:ml-1">
+          <span className="text-xs text-[#1B3B6F] font-semibold font-mono-tabular whitespace-nowrap ml-auto md:ml-1">
             {t.filter.showingCount(totalMatching)}
           </span>
         </div>

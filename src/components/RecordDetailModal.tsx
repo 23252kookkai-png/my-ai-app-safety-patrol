@@ -269,17 +269,17 @@ export function RecordDetailModal({
             setPasteReadySide((prev) => (prev === side ? null : prev));
           }
         }}
-        className={`border rounded-xl overflow-hidden bg-slate-50/50 flex flex-col outline-none transition-all ${
+        className={`border rounded-xl overflow-hidden bg-blue-50/30 flex flex-col outline-none transition-all ${
           isDragOver
-            ? 'border-blue-600 ring-2 ring-blue-500/40 bg-blue-50/40'
+            ? 'border-[#1B3B6F] ring-2 ring-[#1B3B6F]/30 bg-blue-50/60'
             : isPasteReady
-              ? 'border-blue-500 ring-2 ring-blue-500/20'
-              : 'border-slate-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20'
+              ? 'border-[#1B3B6F] ring-2 ring-[#1B3B6F]/20'
+              : 'border-blue-100 focus-within:border-[#1B3B6F] focus-within:ring-2 focus-within:ring-[#1B3B6F]/20'
         }`}
       >
-        <div className="px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="px-3.5 py-2.5 bg-white border-b border-blue-100 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-slate-900">{title}</div>
+            <div className="text-xs font-semibold text-[#1B3B6F]">{title}</div>
             <div className="text-[11px] text-slate-500">{subtitle}</div>
           </div>
           {url && !isBroken && (
@@ -428,13 +428,14 @@ export function RecordDetailModal({
       aria-modal="true"
       aria-labelledby="modal-record-title"
     >
-      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-white">
+      <div className="bg-white border border-blue-100 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl">
+        <div className="h-1 w-full bg-gradient-to-r from-[#B91C1C] via-[#B91C1C] to-[#1B3B6F] shrink-0" />
+        <div className="px-5 py-4 border-b border-blue-100 flex items-center justify-between gap-4 bg-white">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2
                 id="modal-record-title"
-                className="text-base font-bold font-mono-tabular text-slate-900"
+                className="text-base font-bold font-mono-tabular text-[#1B3B6F]"
               >
                 {form.id}
               </h2>
@@ -486,7 +487,7 @@ export function RecordDetailModal({
 
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-[#1B3B6F]">
                 {t.detailModal.photoSectionTitle}
               </h3>
               <span className="text-[11px] text-slate-500">
@@ -678,20 +679,20 @@ export function RecordDetailModal({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-4 border-t border-blue-100 flex flex-wrap items-center justify-between gap-3">
             <div>
               {!confirmDelete ? (
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 text-xs font-medium text-red-700 hover:bg-red-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 text-xs font-medium text-[#B91C1C] hover:bg-red-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   {t.detailModal.deleteBtn}
                 </button>
               ) : (
                 <div className="inline-flex items-center gap-2">
-                  <span className="text-xs font-medium text-red-700">
+                  <span className="text-xs font-medium text-[#B91C1C]">
                     {t.detailModal.confirmDeletePrompt(form.id)}
                   </span>
                   <button
@@ -701,14 +702,14 @@ export function RecordDetailModal({
                       await onDelete(form.id);
                       onClose();
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-red-600 text-xs font-medium text-white hover:bg-red-700"
+                    className="px-3 py-1.5 rounded-lg bg-[#B91C1C] text-xs font-medium text-white hover:bg-[#991B1B]"
                   >
                     {t.detailModal.confirmDeleteBtn}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    className="px-3 py-1.5 rounded-lg border border-blue-200 text-xs font-medium text-[#1B3B6F] hover:bg-blue-50"
                   >
                     {t.detailModal.cancelBtn}
                   </button>
@@ -720,14 +721,14 @@ export function RecordDetailModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="px-4 py-2 rounded-lg border border-blue-200 bg-white text-xs sm:text-sm font-medium text-[#1B3B6F] hover:bg-blue-50"
               >
                 {t.detailModal.cancelBtn}
               </button>
               <button
                 type="submit"
                 disabled={saving || uploadingSide !== null}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-slate-900 text-xs sm:text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#1B3B6F] text-xs sm:text-sm font-medium text-white hover:bg-[#152E58] disabled:opacity-50"
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

@@ -113,14 +113,15 @@ export function PrintReportModal({
       aria-label={t.printModal.title}
       className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4"
     >
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xl w-full max-w-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+      <div className="bg-white border border-blue-100 rounded-xl shadow-xl w-full max-w-xl overflow-hidden">
+        <div className="h-1 w-full bg-gradient-to-r from-[#B91C1C] via-[#B91C1C] to-[#1B3B6F]" />
+        <div className="px-5 py-4 border-b border-blue-100 flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
-            <div className="h-9 w-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 shrink-0 mt-0.5">
+            <div className="h-9 w-9 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1B3B6F] shrink-0 mt-0.5">
               <Printer className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              <h2 className="text-sm sm:text-base font-bold text-[#1B3B6F]">
                 {t.printModal.title}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -158,8 +159,8 @@ export function PrintReportModal({
                   onClick={() => handleTimeModeChange(opt.id)}
                   className={`px-3 py-2 rounded-lg border text-xs font-medium text-center transition-colors ${
                     config.timeMode === opt.id
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#1B3B6F] bg-[#1B3B6F] text-white'
+                      : 'border-blue-100 bg-white text-slate-700 hover:bg-blue-50/60'
                   }`}
                 >
                   {opt.label}
@@ -240,8 +241,8 @@ export function PrintReportModal({
                   key={opt.id}
                   className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg border cursor-pointer transition-colors ${
                     config.statusScope === opt.id
-                      ? 'border-blue-600 bg-blue-50/50 text-slate-900 font-medium'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#1B3B6F] bg-blue-50/70 text-[#1B3B6F] font-medium'
+                      : 'border-blue-100 bg-white text-slate-700 hover:bg-blue-50/40'
                   }`}
                 >
                   <input
@@ -251,7 +252,7 @@ export function PrintReportModal({
                     onChange={() =>
                       onChange({ ...config, statusScope: opt.id })
                     }
-                    className="h-4 w-4 text-blue-600 border-slate-300"
+                    className="h-4 w-4 text-[#1B3B6F] border-blue-200"
                   />
                   <span className="text-xs">{opt.label}</span>
                 </label>
@@ -291,8 +292,8 @@ export function PrintReportModal({
           <div
             className={`rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
               matchingCount > 0
-                ? 'border-slate-200 bg-slate-50 text-slate-800'
-                : 'border-amber-200 bg-amber-50 text-amber-800'
+                ? 'border-blue-100 bg-blue-50/60 text-[#1B3B6F]'
+                : 'border-red-200 bg-red-50 text-[#B91C1C]'
             }`}
           >
             {matchingCount > 0
@@ -301,11 +302,11 @@ export function PrintReportModal({
           </div>
         </div>
 
-        <div className="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+        <div className="px-5 py-3.5 border-t border-blue-100 bg-blue-50/40 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-100"
+            className="px-4 py-2 rounded-lg border border-blue-200 bg-white text-xs font-medium text-[#1B3B6F] hover:bg-blue-50"
           >
             {t.printModal.cancelBtn}
           </button>
@@ -313,7 +314,7 @@ export function PrintReportModal({
             type="button"
             onClick={onConfirmPrint}
             disabled={matchingCount === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1B3B6F] text-xs font-medium text-white hover:bg-[#152E58] disabled:opacity-40"
           >
             <Printer className="h-3.5 w-3.5" />
             <span>{t.printModal.confirmPrintBtn}</span>
