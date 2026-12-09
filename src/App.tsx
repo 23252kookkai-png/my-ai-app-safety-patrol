@@ -17,9 +17,11 @@ import { NewRecordModal } from './components/NewRecordModal';
 import { PendingByAreaView } from './components/PendingByAreaView';
 import { PhotoGalleryView } from './components/PhotoGalleryView';
 import { PrintablePendingByAreaReport } from './components/PrintablePendingByAreaReport';
+import { PrintablePolicyView } from './components/PrintablePolicyView';
 import { PrintableReport } from './components/PrintableReport';
 import { PrintReportModal } from './components/PrintReportModal';
 import { RecordDetailModal } from './components/RecordDetailModal';
+import { SafetyPolicyView } from './components/SafetyPolicyView';
 import { Sidebar } from './components/Sidebar';
 import { INITIAL_SAFETY_RECORDS } from './data/seedData';
 import {
@@ -104,9 +106,9 @@ export default function App() {
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [printConfig, setPrintConfig] =
     useState<PrintFilterConfig>(DEFAULT_PRINT_CONFIG);
-  const [printTarget, setPrintTarget] = useState<'summary' | 'pending_by_area'>(
-    'summary'
-  );
+  const [printTarget, setPrintTarget] = useState<
+    'summary' | 'pending_by_area' | 'policy'
+  >('summary');
 
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -450,6 +452,13 @@ export default function App() {
     }, 150);
   };
 
+  const handlePrintPolicy = () => {
+    setPrintTarget('policy');
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  };
+
   return (
     <>
       <div
@@ -600,7 +609,7 @@ export default function App() {
             </div>
           )}
 
-          {activeTab !== 'setup' && (
+          {activeTab !== 'setup' && activeTab !== 'policy' && (
             <FilterBar
               filters={filters}
               onChange={setFilters}
@@ -696,6 +705,10 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'policy' && (
+            <SafetyPolicyView onPrintPolicy={handlePrintPolicy} t={t} />
+          )}
+
           {activeTab === 'setup' && (
             <GoogleSheetsSetupView
               config={connectionConfig}
@@ -720,6 +733,10 @@ export default function App() {
           onClose={() => setSelectedRecord(null)}
           onSave={handleSaveRecord}
           onDelete={handleDeleteRecord}
+          onOpenPolicy={() => {
+            setSelectedRecord(null);
+            setActiveTab('policy');
+          }}
           lang={lang}
           t={t}
         />
@@ -731,6 +748,10 @@ export default function App() {
           connectionConfig={connectionConfig}
           onClose={() => setShowNewModal(false)}
           onCreate={handleCreateRecord}
+          onOpenPolicy={() => {
+            setShowNewModal(false);
+            setActiveTab('policy');
+          }}
           t={t}
         />
       )}
@@ -766,6 +787,8 @@ export default function App() {
           lang={lang}
           t={t}
         />
+      ) : printTarget === 'policy' ? (
+        <PrintablePolicyView lang={lang} t={t} />
       ) : (
         <PrintableReport
           records={normalizedRecords}

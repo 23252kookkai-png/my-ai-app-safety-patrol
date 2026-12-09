@@ -17,7 +17,11 @@ import {
 } from '../types/safety';
 import { formatDisplayDate } from '../utils/dateUtils';
 import { groupPendingByArea } from '../utils/pendingGrouping';
-import { RiskIndicator, StatusIndicator } from './StatusBadge';
+import {
+  EscalationBadge,
+  RiskIndicator,
+  StatusIndicator,
+} from './StatusBadge';
 
 interface PendingByAreaViewProps {
   records: SafetyRecord[];
@@ -273,6 +277,16 @@ export function PendingByAreaView({
                               <RiskIndicator level={record.riskLevel} t={t} />
                             </div>
                           </div>
+
+                          {isOverdue && (
+                            <div>
+                              <EscalationBadge
+                                dueDate={record.dueDate}
+                                status={record.status}
+                                t={t}
+                              />
+                            </div>
+                          )}
 
                           {/* Metadata Row (Unboxed Typographic Layout) */}
                           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 font-mono-tabular">

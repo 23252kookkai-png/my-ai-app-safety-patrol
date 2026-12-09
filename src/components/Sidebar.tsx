@@ -4,6 +4,7 @@ import {
   Database,
   Images,
   ListTodo,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { TranslationDict } from '../i18n/translations';
@@ -63,6 +64,11 @@ export function Sidebar({
       label: t.nav.pending,
       icon: ListTodo,
       meta: `${pendingCount}`,
+    },
+    {
+      id: 'policy',
+      label: t.nav.policy,
+      icon: ShieldCheck,
     },
     {
       id: 'setup',

@@ -32,6 +32,7 @@ export interface TranslationDict {
     records: string;
     gallery: string;
     pending: string;
+    policy: string;
     setup: string;
     closeMenu: string;
     openMenu: string;
@@ -49,6 +50,7 @@ export interface TranslationDict {
       records: string;
       gallery: string;
       pending: string;
+      policy: string;
       setup: string;
     };
     syncSheet: string;
@@ -362,6 +364,51 @@ export interface TranslationDict {
     printSignOffLine: string;
     printGeneratedAt: string;
   };
+  sla: {
+    helpTooltip: string;
+    helpPopoverTitle: string;
+    viewFullPolicy: string;
+    autoDueHint: (days: number) => string;
+    manualDueHint: string;
+    criticalBannerTitle: string;
+    criticalBannerDesc: string;
+    escalationTier1: (days: number) => string;
+    escalationTier2: (days: number) => string;
+    escalationOverdueGeneric: string;
+    closeGuardTitle: string;
+    closeGuardMessage: string;
+    closeGuardEvidenceCheck: string;
+    closeGuardVerifyCheckbox: string;
+  };
+  policy: {
+    docBadge: string;
+    title: string;
+    subtitle: string;
+    printPolicyBtn: string;
+    sec1Title: string;
+    sec1Items: string[];
+    sec2Title: string;
+    sec2ColRisk: string;
+    sec2ColSla: string;
+    sec2ColAction: string;
+    sec2Rows: {
+      level: 'Critical' | 'High' | 'Medium' | 'Low';
+      levelLabel: string;
+      slaText: string;
+      actionText: string;
+    }[];
+    sec2Note: string;
+    sec3Title: string;
+    sec3Steps: {
+      step: string;
+      title: string;
+      desc: string;
+    }[];
+    sec3ClosureRule: string;
+    sec4Title: string;
+    sec4Desc: string;
+    footerSignLabel: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {
@@ -371,6 +418,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       records: 'รายการตรวจและแก้ไข',
       gallery: 'เทียบภาพ Before / After',
       pending: 'สรุปจุดค้างแก้ไขแยกแผนก',
+      policy: 'ข้อปฏิบัติ & กำหนดแก้ไข',
       setup: 'ตั้งค่า Google Sheets',
       closeMenu: 'ปิดเมนู',
       openMenu: 'เปิดเมนูนำทาง',
@@ -388,6 +436,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         records: 'ตารางรายการตรวจสอบและติดตามการแก้ไข',
         gallery: 'เปรียบเทียบภาพก่อนและหลังแก้ไข (Before / After)',
         pending: 'สรุปจุดค้างแก้ไขแยกแผนก (Pending by Area)',
+        policy: 'ข้อปฏิบัติและกำหนดระยะเวลาแก้ไข (Safety Policy)',
         setup: 'ตั้งค่าฐานข้อมูล Google Sheets',
       },
       syncSheet: 'ซิงค์ Sheet',
@@ -780,6 +829,107 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       printSignOffLine: 'ผลการแก้ไข: [ ] เสร็จสิ้น  วันที่แก้: ....../....../......  ลงชื่อ: ..............................',
       printGeneratedAt: 'พิมพ์เมื่อ:',
     },
+    sla: {
+      helpTooltip: 'ดูเกณฑ์ระยะเวลาแก้ไข (SLA)',
+      helpPopoverTitle: 'เกณฑ์ระดับความเสี่ยงและกำหนดเวลาแก้ไข (SLA)',
+      viewFullPolicy: 'เปิดหน้าข้อปฏิบัติฉบับเต็ม',
+      autoDueHint: (days) =>
+        days === 0
+          ? 'คำนวณตาม SLA: วันเดียวกัน (+0 วัน)'
+          : `คำนวณตาม SLA: +${days} วันปฏิทิน (แก้ได้กรณีขอขยายเวลา)`,
+      manualDueHint: 'กำหนดวันเอง (แก้ไขจากค่า SLA มาตรฐาน)',
+      criticalBannerTitle: 'ต้องควบคุมอันตราย/หยุดงานทันที',
+      criticalBannerDesc:
+        'กรณีระดับวิกฤต (Critical): ต้องหยุดกิจกรรมหรือควบคุมอันตรายทันที และจัดมาตรการควบคุมชั่วคราวก่อนกลับมาปฏิบัติงาน',
+      escalationTier1: (days) =>
+        `เกินกำหนด ${days} วัน (เข้าเกณฑ์แจ้งเตือนครั้งที่ 1)`,
+      escalationTier2: (days) =>
+        `เกินกำหนด ${days} วัน (เข้าเกณฑ์แจ้งเตือนครั้งที่ 2 - รายงานผู้บริหาร)`,
+      escalationOverdueGeneric: 'เกินกำหนด SLA (กรุณาติดตามเร่งด่วน)',
+      closeGuardTitle: 'ตรวจสอบหลักฐานก่อนปิดรายการ',
+      closeGuardMessage:
+        'กรุณาแนบหลักฐานการแก้ไข (รูป After / เลขที่ใบสั่งซ่อม) และให้ จป. ยืนยันก่อนปิดรายการ',
+      closeGuardEvidenceCheck: 'แนบรูปภาพ After หรือระบุเลขที่ใบสั่งซ่อม/รายละเอียดการแก้ไขแล้ว',
+      closeGuardVerifyCheckbox: 'ยืนยันว่า จป. ได้ตรวจสอบหลักฐานและอนุมัติปิดรายการแล้ว',
+    },
+    policy: {
+      docBadge: 'ประกาศระเบียบความปลอดภัยในการทำงาน (EHS Safety Policy & SLA)',
+      title: 'ข้อปฏิบัติและกำหนดระยะเวลาการแก้ไขข้อบกพร่องด้านความปลอดภัย',
+      subtitle:
+        'แนวทางมาตรฐานสำหรับการตรวจสอบสภาพความไม่ปลอดภัย การกำหนดระยะเวลาแก้ไข (SLA) มาตรการติดตามผล และการส่งมอบหลักฐานปิดงาน',
+      printPolicyBtn: 'พิมพ์เอกสารประกาศ (Print)',
+      sec1Title: '1. หน้าที่และความร่วมมือ',
+      sec1Items: [
+        'หัวหน้าแผนกและผู้รับผิดชอบพื้นที่ต้องเตรียมความพร้อมด้านความปลอดภัยของพื้นที่ เครื่องจักร และอุปกรณ์ก่อนการตรวจประเมิน',
+        'ให้ความร่วมมือและอำนวยความสะดวกแก่เจ้าหน้าที่ความปลอดภัยในการทำงาน (จป.) ระหว่างการลงพื้นที่ตรวจสอบและติดตามผล',
+        'ดำเนินการแก้ไขข้อบกพร่องตามกำหนดเวลา พร้อมส่งมอบหลักฐานการแก้ไขเพื่อยืนยันการปิดงานอย่างครบถ้วน',
+      ],
+      sec2Title: '2. ตารางระยะเวลาการแก้ไขข้อบกพร่อง (SLA)',
+      sec2ColRisk: 'ระดับความเสี่ยง (Risk Level)',
+      sec2ColSla: 'กำหนดระยะเวลาแก้ไข (SLA)',
+      sec2ColAction: 'แนวทางปฏิบัติและการควบคุมอันตราย',
+      sec2Rows: [
+        {
+          level: 'Critical',
+          levelLabel: 'ระดับวิกฤต (Critical)',
+          slaText: 'ทันที / วันเดียวกัน (+0 วัน)',
+          actionText:
+            'ต้องควบคุมอันตราย/หยุดกิจกรรมหรือเครื่องจักรทันที และจัดมาตรการควบคุมชั่วคราวที่ปลอดภัยก่อนกลับมาทำงาน',
+        },
+        {
+          level: 'High',
+          levelLabel: 'ระดับสูง (High)',
+          slaText: 'ภายใน 3 วันปฏิทิน',
+          actionText:
+            'ควบคุมความเสี่ยงหน้างานทันที และดำเนินการแก้ไขเชิงวิศวกรรมหรือมาตรการป้องกันให้แล้วเสร็จภายใน 3 วันปฏิทิน',
+        },
+        {
+          level: 'Medium',
+          levelLabel: 'ระดับปานกลาง (Medium)',
+          slaText: 'ภายใน 7 วันปฏิทิน',
+          actionText:
+            'วางแผนและดำเนินการปรับปรุงแก้ไขให้แล้วเสร็จภายใน 7 วันปฏิทิน พร้อมรายงานความคืบหน้าให้ จป. ทราบ',
+        },
+        {
+          level: 'Low',
+          levelLabel: 'ระดับต่ำ (Low)',
+          slaText: 'ภายใน 15 วันปฏิทิน',
+          actionText:
+            'ดำเนินการแก้ไขปรับปรุงให้แล้วเสร็จตามมาตรฐานความปลอดภัยภายใน 15 วันปฏิทิน',
+        },
+      ],
+      sec2Note:
+        'หมายเหตุ: จป. และหัวหน้าแผนกร่วมกันพิจารณาระดับความเสี่ยง หากไม่สามารถแก้ไขทันกำหนดต้องยื่นขอขยายเวลาก่อนครบกำหนด (ห้ามใช้การขอขยายเวลากับอันตรายร้ายแรงที่ยังไม่มีมาตรการควบคุม)',
+      sec3Title: '3. มาตรการติดตามผลและบทลงโทษ',
+      sec3Steps: [
+        {
+          step: 'ขั้นตอนที่ 1',
+          title: 'แจ้งเตือนครั้งที่ 1 (เกินกำหนด 1–3 วัน)',
+          desc: 'ออกหนังสือแจ้งเตือนเป็นลายลักษณ์อักษร และรายงานตรงต่อหัวหน้าแผนกเพื่อเร่งรัดการแก้ไข',
+        },
+        {
+          step: 'ขั้นตอนที่ 2',
+          title: 'แจ้งเตือนครั้งที่ 2 (เกินกำหนดตั้งแต่ 4 วันขึ้นไป)',
+          desc: 'ยกระดับการติดตามและรายงานต่อผู้จัดการโรงงาน / คณะผู้บริหารเพื่อพิจารณาสั่งการแก้ไขเร่งด่วน',
+        },
+        {
+          step: 'กรณีละเลยซ้ำ',
+          title: 'การดำเนินการทางวินัย',
+          desc: 'หากเพิกเฉยหรือละเลยซ้ำซาก บริษัทจะพิจารณาดำเนินการทางวินัยตามระเบียบข้อบังคับของบริษัทและกฎหมายแรงงาน',
+        },
+        {
+          step: 'กรณีเสี่ยงร้ายแรง',
+          title: 'สั่งหยุดงาน / หยุดเครื่องจักรทันที',
+          desc: 'บริษัทมีอำนาจสั่งหยุดการปฏิบัติงานหรือหยุดเดินเครื่องจักรทันทีจนกว่าจะมีการควบคุมอันตรายอย่างปลอดภัย',
+        },
+      ],
+      sec3ClosureRule:
+        'เงื่อนไขการปิดรายการ: ผู้รับผิดชอบต้องส่งภาพถ่ายเปรียบเทียบ Before / After หรือเลขที่ใบสั่งซ่อมให้ จป. ตรวจสอบและยืนยันก่อน จึงจะถือว่าปิดรายการเสร็จสิ้นสมบูรณ์',
+      sec4Title: '4. การรายงานผล',
+      sec4Desc:
+        'หัวหน้าแผนกต้องติดตามความคืบหน้าและรายงานสถานะการดำเนินการแก้ไขต่อ จป. อย่างต่อเนื่องจนกว่าจะปิดรายการครบถ้วนทุกรายการ',
+      footerSignLabel: 'ฝ่ายความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (EHS) · Banfert New Material (Thailand) Co.,Ltd.',
+    },
   },
 
   ch: {
@@ -788,6 +938,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       records: '隐患与整改台账',
       gallery: '整改前后对比图库',
       pending: '各部门待整改汇总',
+      policy: '安全规范与整改时限',
       setup: 'Google Sheets 设置',
       closeMenu: '关闭菜单',
       openMenu: '打开导航菜单',
@@ -805,6 +956,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         records: '安全隐患检查与整改台账',
         gallery: '整改前后照片对比 (Before / After)',
         pending: '各部门未关闭隐患汇总 (Pending by Area)',
+        policy: '公司安全管理规范与整改时限 (Safety Policy)',
         setup: 'Google Sheets 数据库连接设置',
       },
       syncSheet: '同步表格',
@@ -1164,6 +1316,107 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       printSignOffLine: '整改结果: [ ] 已完成  完成日期: ....../....../......  签字: ..............................',
       printGeneratedAt: '打印时间:',
     },
+    sla: {
+      helpTooltip: '查看整改时限标准 (SLA)',
+      helpPopoverTitle: '风险等级判定与整改时限标准 (SLA)',
+      viewFullPolicy: '查看完整安全规范',
+      autoDueHint: (days) =>
+        days === 0
+          ? '按 SLA 自动计算：当天处理 (+0 天)'
+          : `按 SLA 自动计算：+${days} 个日历日（如有延期批准可手动修改）`,
+      manualDueHint: '已手动调整截止日期（延期修改）',
+      criticalBannerTitle: '必须立即控制危险 / 停止作业',
+      criticalBannerDesc:
+        '极高风险 (Critical)：必须立即停止相关作业或控制危险源，并在恢复作业前落实临时安全控制措施。',
+      escalationTier1: (days) =>
+        `已逾期 ${days} 天（触发第 1 次预警通知）`,
+      escalationTier2: (days) =>
+        `已逾期 ${days} 天（触发第 2 次预警 - 上报管理层）`,
+      escalationOverdueGeneric: '已超过 SLA 期限（请立即跟进）',
+      closeGuardTitle: '关闭前请核对整改证据',
+      closeGuardMessage:
+        '请上传整改证据（After 照片 / 维修工单号）并由安全员 (EHS) 确认后再关闭项目',
+      closeGuardEvidenceCheck: '已上传 After 照片或填写维修工单号/整改措施说明',
+      closeGuardVerifyCheckbox: '确认安全员 (EHS) 已现场核验整改结果并同意关闭',
+    },
+    policy: {
+      docBadge: '公司安全管理制度公告 (EHS Safety Policy & SLA)',
+      title: '安全隐患整改管理规范与时限标准',
+      subtitle:
+        '明确检查配合职责、各风险等级整改时限 (SLA)、逾期追责机制及整改关闭验收要求',
+      printPolicyBtn: '打印制度公告 (Print)',
+      sec1Title: '1. 职责与配合要求',
+      sec1Items: [
+        '各部门主管及区域负责人须在检查前做好现场安全整理、设备设施点检等准备工作。',
+        '积极配合安全员 (EHS) 开展现场安全巡检、隐患确认与整改复查工作。',
+        '在规定时限内完成隐患整改，并按要求提交整改前后证明材料以完成闭环销项。',
+      ],
+      sec2Title: '2. 隐患整改时限标准 (SLA)',
+      sec2ColRisk: '风险等级 (Risk Level)',
+      sec2ColSla: '整改完成时限 (SLA)',
+      sec2ColAction: '处置要求与控制措施',
+      sec2Rows: [
+        {
+          level: 'Critical',
+          levelLabel: '极高风险 (Critical)',
+          slaText: '立即 / 当天 (+0 天)',
+          actionText:
+            '必须立即控制危险源或停止作业，并在恢复作业前制定和落实有效的临时控制措施。',
+        },
+        {
+          level: 'High',
+          levelLabel: '高风险 (High)',
+          slaText: '3 个日历日内',
+          actionText:
+            '立即采取现场临时控制措施，并在 3 个日历日内彻底完成隐患整改。',
+        },
+        {
+          level: 'Medium',
+          levelLabel: '中风险 (Medium)',
+          slaText: '7 个日历日内',
+          actionText:
+            '制定整改计划并在 7 个日历日内完成整改，及时向安全员反馈整改进展。',
+        },
+        {
+          level: 'Low',
+          levelLabel: '低风险 (Low)',
+          slaText: '15 个日历日内',
+          actionText:
+            '按规范要求在 15 个日历日内完成整改闭环，消除潜在安全隐患。',
+        },
+      ],
+      sec2Note:
+        '备注：安全员 (EHS) 与部门主管共同评估确定风险等级；若因特殊原因无法按期完成，须在到期前申请延期（未采取有效控制措施的重大/极高风险隐患严禁申请延期）。',
+      sec3Title: '3. 追踪机制与问责处罚措施',
+      sec3Steps: [
+        {
+          step: '第 1 步',
+          title: '第 1 次书面预警（逾期 1–3 天）',
+          desc: '发出书面整改预警通知，并抄报所属部门主管督促落实整改。',
+        },
+        {
+          step: '第 2 步',
+          title: '第 2 次升级通报（逾期 4 天及以上）',
+          desc: '上报工厂厂长 / 公司管理层，责令限期紧急整改并追踪问责。',
+        },
+        {
+          step: '屡教不改',
+          title: '纪律处分措施',
+          desc: '对多次拖延或拒不整改者，将依据公司规章制度及相关劳动法规给予纪律处分。',
+        },
+        {
+          step: '重大危险',
+          title: '立即停工 / 停机指令',
+          desc: '如发现重大或紧急安全风险，公司有权立即下达停工或停机指令直至隐患消除。',
+        },
+      ],
+      sec3ClosureRule:
+        '关闭销项规定：必须提交 Before / After 对比照片或维修工单记录，并经安全员 (EHS) 核验确认后方可正式关闭。',
+      sec4Title: '4. 结果汇报要求',
+      sec4Desc:
+        '部门主管须持续跟踪并向安全员 (EHS) 汇报整改进度，直至所有在账隐患项目全部整改关闭。',
+      footerSignLabel: 'EHS 安全环保部 · 邦弗特新材料（泰国）有限公司 Banfert New Material (Thailand) Co.,Ltd.',
+    },
   },
 
   mm: {
@@ -1172,6 +1425,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       records: 'စစ်ဆေးမှုနှင့် ပြုပြင်မှုစာရင်း',
       gallery: 'Before / After ဓာတ်ပုံနှိုင်းယှဉ်ချက်',
       pending: 'ဌာနအလိုက် မပြီးပြတ်သေးသည့်အချက်များ',
+      policy: 'စည်းမျဉ်းနှင့် SLA သတ်မှတ်ချက်',
       setup: 'Google Sheets ဆက်တင်',
       closeMenu: 'မီနူးပိတ်ရန်',
       openMenu: 'မီနူးဖွင့်ရန်',
@@ -1189,6 +1443,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         records: 'စစ်ဆေးတွေ့ရှိချက်နှင့် ပြုပြင်ဆောင်ရွက်မှု ဇယား',
         gallery: 'ပြုပြင်မီနှင့် ပြုပြင်ပြီး ဓာတ်ပုံနှိုင်းယှဉ်ချက်',
         pending: 'ဌာနအလိုက် ပြုပြင်ရန်ကျန်ရှိမှု အနှစ်ချုပ် (Pending by Area)',
+        policy: 'ကုမ္ပဏီ ဘေးကင်းရေး စည်းမျဉ်းနှင့် SLA သတ်မှတ်ချက်',
         setup: 'Google Sheets ဒေတာဘေ့စ် ချိတ်ဆက်မှုဆက်တင်',
       },
       syncSheet: 'Sheet ချိတ်ဆက်ရန်',
@@ -1558,6 +1813,107 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       printAreaHeader: (area) => `ဌာန / ဧရိယာ: ${area}`,
       printSignOffLine: 'ပြုပြင်ပြီးစီးမှု: [ ] ပြီးစီး  ရက်စွဲ: ....../....../......  လက်မှတ်: ..............................',
       printGeneratedAt: 'ပုံနှိပ်သည့်အချိန်:',
+    },
+    sla: {
+      helpTooltip: 'ပြုပြင်ရမည့် SLA စံနှုန်းကြည့်ရန်',
+      helpPopoverTitle: 'အန္တရာယ်အဆင့်နှင့် ပြုပြင်ရမည့်အချိန်ကာလ (SLA)',
+      viewFullPolicy: 'စည်းမျဉ်းအပြည့်အစုံ ကြည့်ရန်',
+      autoDueHint: (days) =>
+        days === 0
+          ? 'SLA အရ အလိုအလျောက်တွက်ချက်မှု: ယနေ့ချက်ချင်း (+0 ရက်)'
+          : `SLA အရ အလိုအလျောက်တွက်ချက်မှု: +${days} ရက် (အချိန်တိုးမြှင့်ခွင့်ရှိပါက ပြင်နိုင်သည်)`,
+      manualDueHint: 'သတ်မှတ်ရက်ကို ကိုယ်တိုင်ပြင်ဆင်ထားသည်',
+      criticalBannerTitle: 'အန္တရာယ်ကို ချက်ချင်းထိန်းချုပ် / လုပ်ငန်းရပ်ဆိုင်းရမည်',
+      criticalBannerDesc:
+        'အရေးကြီးဆုံးအဆင့် (Critical): လုပ်ငန်း/စက်ကို ချက်ချင်းရပ်ဆိုင်းပြီး ယာယီဘေးကင်းရေးအစီအမံ ပြုလုပ်ပြီးမှသာ ပြန်လည်လုပ်ဆောင်ရမည်။',
+      escalationTier1: (days) =>
+        `${days} ရက်ကျော်လွန်နေသည် (ပထမအကြိမ် သတိပေးချက်အဆင့်)`,
+      escalationTier2: (days) =>
+        `${days} ရက်ကျော်လွန်နေသည် (ဒုတိယအကြိမ် သတိပေးချက် - စီမံခန့်ခွဲမှုသို့တင်ပြ)`,
+      escalationOverdueGeneric: 'SLA သတ်မှတ်ရက် ကျော်လွန်နေသည်',
+      closeGuardTitle: 'ပိတ်သိမ်းမီ အထောက်အထားစစ်ဆေးချက်',
+      closeGuardMessage:
+        'ပြုပြင်ပြီးစီးကြောင်း အထောက်အထား (After ဓာတ်ပုံ / ပြုပြင်မှုအမှာစာ) ထည့်သွင်းပြီး EHS အရာရှိ အတည်ပြုပြီးမှသာ ပိတ်သိမ်းပါ',
+      closeGuardEvidenceCheck: 'After ဓာတ်ပုံ သို့မဟုတ် ပြုပြင်မှုအသေးစိတ်/အမှာစာ ထည့်သွင်းပြီးဖြစ်သည်',
+      closeGuardVerifyCheckbox: 'EHS အရာရှိမှ စစ်ဆေးအတည်ပြုပြီးကြောင်း အတည်ပြုပါသည်',
+    },
+    policy: {
+      docBadge: 'ကုမ္ပဏီ ဘေးကင်းရေး စည်းမျဉ်းကြေညာချက် (EHS Safety Policy & SLA)',
+      title: 'လုပ်ငန်းခွင်ဘေးကင်းရေး စည်းမျဉ်းနှင့် ပြုပြင်ရမည့်အချိန်သတ်မှတ်ချက် (SLA)',
+      subtitle:
+        'စစ်ဆေးမှုပူးပေါင်းဆောင်ရွက်ခြင်း၊ အန္တရာယ်အဆင့်အလိုက် ပြုပြင်ချိန် SLA၊ နောက်ဆက်တွဲအရေးယူမှုနှင့် ပိတ်သိမ်းခြင်းစည်းကမ်းချက်များ',
+      printPolicyBtn: 'ကြေညာချက် ပုံနှိပ်မည် (Print)',
+      sec1Title: '၁။ တာဝန်ဝတ္တရားနှင့် ပူးပေါင်းဆောင်ရွက်မှု',
+      sec1Items: [
+        'ဌာနခေါင်းဆောင်နှင့် တာဝန်ခံများသည် စစ်ဆေးမှုမတိုင်မီ ဧရိယာနှင့် စက်ပစ္စည်းများကို ကြိုတင်ပြင်ဆင်ထားရမည်။',
+        'EHS အရာရှိများနှင့် ပူးပေါင်းဆောင်ရွက်၍ စစ်ဆေးခြင်းနှင့် ပြုပြင်မှုစိစစ်ခြင်းများကို ကူညီဆောင်ရွက်ရမည်။',
+        'ပြုပြင်ပြီးစီးကြောင်း အထောက်အထားများကို သတ်မှတ်ချိန်အတွင်း တင်ပြ၍ စာရင်းပိတ်သိမ်းရမည်။',
+      ],
+      sec2Title: '၂။ ချို့ယွင်းချက် ပြုပြင်ရမည့်အချိန်ကာလဇယား (SLA)',
+      sec2ColRisk: 'အန္တရာယ်အဆင့် (Risk Level)',
+      sec2ColSla: 'ပြုပြင်ရမည့်အချိန် (SLA)',
+      sec2ColAction: 'လိုက်နာရမည့် လုပ်ဆောင်ချက်',
+      sec2Rows: [
+        {
+          level: 'Critical',
+          levelLabel: 'အရေးကြီးဆုံး (Critical)',
+          slaText: 'ချက်ချင်း / တစ်နေ့တည်း (+0 ရက်)',
+          actionText:
+            'အန္တရာယ်ကို ချက်ချင်းထိန်းချုပ်/လုပ်ငန်းရပ်ဆိုင်းပြီး ယာယီဘေးကင်းရေးအစီအမံ ပြုလုပ်ပြီးမှ ပြန်လုပ်ရမည်။',
+        },
+        {
+          level: 'High',
+          levelLabel: 'မြင့် (High)',
+          slaText: '၃ ရက်အတွင်း (Calendar Days)',
+          actionText:
+            'အန္တရာယ်ကို ချက်ချင်းထိန်းချုပ်၍ ၃ ရက်အတွင်း အပြီးသတ်ပြုပြင်ရမည်။',
+        },
+        {
+          level: 'Medium',
+          levelLabel: 'အလယ်အလတ် (Medium)',
+          slaText: '၇ ရက်အတွင်း (Calendar Days)',
+          actionText:
+            'စီမံချက်ရေးဆွဲ၍ ၇ ရက်အတွင်း အပြီးသတ်ပြုပြင်ဆောင်ရွက်ရမည်။',
+        },
+        {
+          level: 'Low',
+          levelLabel: 'အနည်း (Low)',
+          slaText: '၁၅ ရက်အတွင်း (Calendar Days)',
+          actionText:
+            'သတ်မှတ်စံချိန်စံညွှန်းအတိုင်း ၁၅ ရက်အတွင်း အပြီးသတ်ပြုပြင်ရမည်။',
+        },
+      ],
+      sec2Note:
+        'မှတ်ချက်: EHS နှင့် ဌာနခေါင်းဆောင်တို့ ပူးပေါင်း၍ အန္တရာယ်အဆင့်ကို သတ်မှတ်မည်။ အချိန်မမီပါက သတ်မှတ်ရက်မတိုင်မီ အချိန်တိုးမြှင့်ခွင့်တောင်းခံရမည် (မထိန်းချုပ်ရသေးသော အန္တရာယ်ကြီးများအတွက် ခွင့်မပြုပါ)။',
+      sec3Title: '၃။ စောင့်ကြည့်အရေးယူမှုနှင့် စည်းကမ်းထိန်းသိမ်းရေး',
+      sec3Steps: [
+        {
+          step: 'အဆင့် ၁',
+          title: 'ပထမအကြိမ် သတိပေးချက် (၁–၃ ရက်ကျော်)',
+          desc: 'စာဖြင့်ရေးသားသတိပေးပြီး ဌာနခေါင်းဆောင်ထံ တိုက်ရိုက်အစီရင်ခံမည်။',
+        },
+        {
+          step: 'အဆင့် ၂',
+          title: 'ဒုတိယအကြိမ် သတိပေးချက် (၄ ရက်နှင့်အထက်)',
+          desc: 'စက်ရုံမန်နေဂျာ / အမှုဆောင်အရာရှိများထံ တင်ပြ၍ အရေးပေါ်ပြုပြင်စေမည်။',
+        },
+        {
+          step: 'ထပ်မံပေါ့လျော့မှု',
+          title: 'စည်းကမ်းပိုင်းဆိုင်ရာ အရေးယူမှု',
+          desc: 'ထပ်ခါတလဲလဲ ပေါ့လျော့ပါက ကုမ္ပဏီစည်းမျဉ်းနှင့် အလုပ်သမားဥပဒေအရ အရေးယူမည်။',
+        },
+        {
+          step: 'အန္တရာယ်ကြီးမားမှု',
+          title: 'လုပ်ငန်း / စက် ချက်ချင်းရပ်ဆိုင်းမိန့်',
+          desc: 'ပြင်းထန်သောအန္တရာယ်ရှိပါက ဘေးကင်းသည်အထိ လုပ်ငန်း/စက်ကို ချက်ချင်းရပ်ဆိုင်းမည်။',
+        },
+      ],
+      sec3ClosureRule:
+        'စာရင်းပိတ်သိမ်းခြင်းစည်းကမ်း: Before / After ဓာတ်ပုံ သို့မဟုတ် ပြုပြင်မှုအမှာစာကို EHS အရာရှိမှ စစ်ဆေးအတည်ပြုပြီးမှသာ စာရင်းပိတ်သိမ်းနိုင်မည်။',
+      sec4Title: '၄။ ရလဒ်အစီရင်ခံခြင်း',
+      sec4Desc:
+        'ဌာနခေါင်းဆောင်သည် စာရင်းအားလုံး ပြီးစီးပိတ်သိမ်းသည်အထိ EHS အရာရှိထံ စဉ်ဆက်မပြတ် အစီရင်ခံရမည်။',
+      footerSignLabel: 'EHS ဌာန · Banfert New Material (Thailand) Co.,Ltd.',
     },
   },
 };

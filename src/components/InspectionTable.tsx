@@ -14,7 +14,11 @@ import {
   SortField,
 } from '../types/safety';
 import { formatDisplayDate } from '../utils/dateUtils';
-import { RiskIndicator, StatusIndicator } from './StatusBadge';
+import {
+  EscalationBadge,
+  RiskIndicator,
+  StatusIndicator,
+} from './StatusBadge';
 
 interface InspectionTableProps {
   records: SafetyRecord[];
@@ -222,8 +226,16 @@ export function InspectionTable({
                       </div>
                     )}
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap align-top">
-                    <StatusIndicator status={r.status} t={t} />
+                  <td className="py-3 px-3 align-top">
+                    <div className="flex flex-col items-start gap-1">
+                      <StatusIndicator status={r.status} t={t} />
+                      <EscalationBadge
+                        dueDate={r.dueDate}
+                        status={r.status}
+                        t={t}
+                        compact
+                      />
+                    </div>
                   </td>
                   <td
                     className="py-3 pl-3 pr-5 whitespace-nowrap align-top text-right"
@@ -271,7 +283,15 @@ export function InspectionTable({
                 <span className="text-slate-300">·</span>
                 <span className="font-semibold text-slate-700">{r.area}</span>
               </div>
-              <StatusIndicator status={r.status} t={t} />
+              <div className="flex flex-col items-end gap-1">
+                <StatusIndicator status={r.status} t={t} />
+                <EscalationBadge
+                  dueDate={r.dueDate}
+                  status={r.status}
+                  t={t}
+                  compact
+                />
+              </div>
             </div>
 
             <p className="text-sm font-medium text-slate-900 leading-snug">

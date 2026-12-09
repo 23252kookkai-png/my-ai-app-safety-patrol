@@ -6,12 +6,16 @@ import {
   useState,
 } from 'react';
 import {
+  AlertTriangle,
   Camera,
   Check,
+  CheckCircle2,
   ClipboardPaste,
+  HelpCircle,
   ImageOff,
   Loader2,
   Maximize2,
+  ShieldAlert,
   Trash2,
   Upload,
   X,
@@ -37,7 +41,12 @@ import {
   getMonthYearString,
   getWeekOfMonth,
 } from '../utils/dateUtils';
-import { RiskIndicator, StatusIndicator } from './StatusBadge';
+import { computeSlaDueDate, SLA_DAYS_BY_RISK } from '../utils/slaUtils';
+import {
+  EscalationBadge,
+  RiskIndicator,
+  StatusIndicator,
+} from './StatusBadge';
 
 interface RecordDetailModalProps {
   record: SafetyRecord;
@@ -45,6 +54,7 @@ interface RecordDetailModalProps {
   onClose: () => void;
   onSave: (updated: SafetyRecord) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onOpenPolicy?: () => void;
   lang: Language;
   t: TranslationDict;
 }
@@ -55,10 +65,17 @@ export function RecordDetailModal({
   onClose,
   onSave,
   onDelete,
+  onOpenPolicy,
   lang,
   t,
 }: RecordDetailModalProps) {
   const [form, setForm] = useState<SafetyRecord>({ ...record });
+  const [showSlaHelp, setShowSlaHelp] = useState(false);
+  const [dueDateAutoCalculated, setDueDateAutoCalculated] = useState(false);
+  const [dueDateEditedManually, setDueDateEditedManually] = useState(false);
+  const [ehsConfirmed, setEhsConfirmed] = useState(
+    record.status === 'Completed'
+  );
   const [saving, setSaving] = useState(false);
   const [uploadingSide, setUploadingSide] = useState<'before' | 'after' | null>(
     null
@@ -88,8 +105,16 @@ export function RecordDetailModal({
     connectionConfig.mode === 'apps_script' &&
     Boolean(connectionConfig.webAppUrl.trim());
 
+  const hasCloseEvidence =
+    Boolean(form.afterImageUrl.trim()) ||
+    Boolean(form.correctiveActionDetail.trim());
+
   const handleStatusChange = (status: ActionStatus) => {
     const today = new Date().toISOString().slice(0, 10);
+    if (status === 'Completed' && form.status !== 'Completed') {
+      setEhsConfirmed(false);
+    }
+    setUploadError(null);
     setForm((prev) => ({
       ...prev,
       status,
@@ -103,12 +128,27 @@ export function RecordDetailModal({
   };
 
   const handleDateChange = (inspectionDate: string) => {
+    setDueDateAutoCalculated(true);
+    setDueDateEditedManually(false);
     setForm((prev) => ({
       ...prev,
       inspectionDate,
       week: getIsoWeekString(inspectionDate) || prev.week,
       weekOfMonth: getWeekOfMonth(inspectionDate),
       monthYear: getMonthYearString(inspectionDate) || prev.monthYear,
+      dueDate:
+        computeSlaDueDate(inspectionDate, prev.riskLevel) || prev.dueDate,
+    }));
+  };
+
+  const handleRiskLevelChange = (riskLevel: SafetyRecord['riskLevel']) => {
+    setDueDateAutoCalculated(true);
+    setDueDateEditedManually(false);
+    setForm((prev) => ({
+      ...prev,
+      riskLevel,
+      dueDate:
+        computeSlaDueDate(prev.inspectionDate, riskLevel) || prev.dueDate,
     }));
   };
 
@@ -229,6 +269,10 @@ export function RecordDetailModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (form.status === 'Completed' && (!hasCloseEvidence || !ehsConfirmed)) {
+      setUploadError(t.sla.closeGuardMessage);
+      return;
+    }
     setSaving(true);
     setUploadError(null);
     try {
@@ -445,6 +489,12 @@ export function RecordDetailModal({
               </span>
               <StatusIndicator status={form.status} t={t} />
               <RiskIndicator level={form.riskLevel} t={t} />
+              <EscalationBadge
+                dueDate={form.dueDate}
+                status={form.status}
+                t={t}
+                compact
+              />
             </div>
             <div className="text-xs text-slate-500 mt-0.5 font-mono-tabular">
               {t.detailModal.inspectionDatePrefix}{' '}
@@ -533,16 +583,27 @@ export function RecordDetailModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {t.detailModal.fieldRiskLevel}
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.detailModal.fieldRiskLevel}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowSlaHelp((prev) => !prev)}
+                  title={t.sla.helpTooltip}
+                  aria-label={t.sla.helpTooltip}
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-[#1B3B6F] hover:bg-blue-50 transition-colors"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  <span>SLA</span>
+                </button>
+              </div>
               <select
                 value={form.riskLevel}
                 onChange={(e) =>
-                  setForm({
-                    ...form,
-                    riskLevel: e.target.value as SafetyRecord['riskLevel'],
-                  })
+                  handleRiskLevelChange(
+                    e.target.value as SafetyRecord['riskLevel']
+                  )
                 }
                 className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
               >
@@ -628,10 +689,21 @@ export function RecordDetailModal({
               <input
                 type="date"
                 value={form.dueDate}
-                onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+                onChange={(e) => {
+                  setDueDateEditedManually(true);
+                  setDueDateAutoCalculated(false);
+                  setForm({ ...form, dueDate: e.target.value });
+                }}
                 className="w-full h-9 rounded-lg border border-slate-200 px-3 text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 required
               />
+              {(dueDateAutoCalculated || dueDateEditedManually) && (
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {dueDateEditedManually
+                    ? t.sla.manualDueHint
+                    : t.sla.autoDueHint(SLA_DAYS_BY_RISK[form.riskLevel])}
+                </p>
+              )}
             </div>
 
             <div>
@@ -647,6 +719,66 @@ export function RecordDetailModal({
                 className="w-full h-9 rounded-lg border border-slate-200 px-3 text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
             </div>
+
+            {showSlaHelp && (
+              <div className="md:col-span-3 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#1B3B6F]">
+                    {t.sla.helpPopoverTitle}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {onOpenPolicy && (
+                      <button
+                        type="button"
+                        onClick={onOpenPolicy}
+                        className="text-[11px] font-semibold text-[#B91C1C] hover:underline"
+                      >
+                        {t.sla.viewFullPolicy}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowSlaHelp(false)}
+                      className="text-slate-400 hover:text-slate-700"
+                      aria-label={t.detailModal.closeModal}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 text-[11px]">
+                  {t.policy.sec2Rows.map((row) => (
+                    <div
+                      key={row.level}
+                      className={`rounded border px-2.5 py-1.5 space-y-0.5 ${
+                        row.level === 'Critical'
+                          ? 'border-red-200 bg-red-50 text-[#B91C1C]'
+                          : 'border-blue-100 bg-white text-slate-700'
+                      }`}
+                    >
+                      <div className="font-semibold">{row.levelLabel}</div>
+                      <div className="font-mono-tabular font-bold">
+                        {row.slaText}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {form.riskLevel === 'Critical' && form.status !== 'Completed' && (
+              <div className="md:col-span-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 flex items-start gap-2.5 text-red-900">
+                <ShieldAlert className="h-5 w-5 text-[#B91C1C] shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="text-xs sm:text-sm font-bold text-[#B91C1C]">
+                    {t.sla.criticalBannerTitle}
+                  </div>
+                  <p className="text-xs text-red-800 leading-relaxed">
+                    {t.sla.criticalBannerDesc}
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="md:col-span-3">
               <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -677,6 +809,54 @@ export function RecordDetailModal({
                 className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
             </div>
+
+            {form.status === 'Completed' && (
+              <div
+                className={`md:col-span-3 rounded-xl border p-4 space-y-2.5 ${
+                  hasCloseEvidence && ehsConfirmed
+                    ? 'border-emerald-200 bg-emerald-50/70'
+                    : 'border-amber-300 bg-amber-50'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  {hasCloseEvidence && ehsConfirmed ? (
+                    <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertTriangle className="h-5 w-5 text-[#B91C1C] shrink-0 mt-0.5" />
+                  )}
+                  <div className="space-y-1 text-xs">
+                    <div className="font-bold text-slate-900">
+                      {t.sla.closeGuardTitle}
+                    </div>
+                    <p className="text-slate-700 leading-relaxed">
+                      {t.sla.closeGuardMessage}
+                    </p>
+                  </div>
+                </div>
+                <div className="pl-7 space-y-2 text-xs">
+                  <div
+                    className={`flex items-center gap-1.5 font-medium ${
+                      hasCloseEvidence ? 'text-emerald-800' : 'text-[#B91C1C]'
+                    }`}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t.sla.closeGuardEvidenceCheck}</span>
+                  </div>
+                  <label className="flex items-start gap-2 cursor-pointer text-slate-900 font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={ehsConfirmed}
+                      onChange={(e) => {
+                        setEhsConfirmed(e.target.checked);
+                        setUploadError(null);
+                      }}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1B3B6F] focus:ring-[#1B3B6F]"
+                    />
+                    <span>{t.sla.closeGuardVerifyCheckbox}</span>
+                  </label>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="pt-4 border-t border-blue-100 flex flex-wrap items-center justify-between gap-3">

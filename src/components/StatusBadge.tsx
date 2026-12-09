@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { TranslationDict } from '../i18n/translations';
 import { ActionStatus, RiskLevel } from '../types/safety';
+import { getEscalationTier, getOverdueDays } from '../utils/slaUtils';
 
 export function StatusIndicator({
   status,
@@ -48,6 +49,51 @@ export function StatusIndicator({
         </span>
       );
   }
+}
+
+export function EscalationBadge({
+  dueDate,
+  status,
+  t,
+  compact = false,
+}: {
+  dueDate: string;
+  status: ActionStatus;
+  t: TranslationDict;
+  compact?: boolean;
+}) {
+  if (status !== 'Overdue') return null;
+  const overdueDays = getOverdueDays(dueDate, status);
+  const tier = getEscalationTier(overdueDays);
+
+  if (tier === 0) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-[#B91C1C]">
+        <AlertOctagon className="h-3 w-3 shrink-0" />
+        <span>{t.sla.escalationOverdueGeneric}</span>
+      </span>
+    );
+  }
+
+  const label =
+    tier === 2
+      ? t.sla.escalationTier2(overdueDays)
+      : t.sla.escalationTier1(overdueDays);
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold font-mono-tabular ${
+        compact ? 'text-[10.5px]' : 'text-[11px]'
+      } ${
+        tier === 2
+          ? 'bg-[#B91C1C] text-white border border-[#B91C1C]'
+          : 'bg-orange-50 text-orange-800 border border-orange-300'
+      }`}
+    >
+      <ShieldAlert className="h-3 w-3 shrink-0" />
+      <span>{label}</span>
+    </span>
+  );
 }
 
 export function RiskIndicator({
