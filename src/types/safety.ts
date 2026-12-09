@@ -95,7 +95,7 @@ export interface SheetConnectionConfig {
   lastSyncedAt: string | null;
 }
 
-export type ActiveTab = 'overview' | 'records' | 'gallery' | 'setup';
+export type ActiveTab = 'overview' | 'records' | 'gallery' | 'pending' | 'setup';
 
 export type PrintTimeMode = 'all' | 'weekly' | 'monthly';
 export type PrintStatusScope = 'ALL' | 'UNRESOLVED' | 'COMPLETED';

@@ -14,7 +14,9 @@ import { GoogleSheetsSetupView } from './components/GoogleSheetsSetupView';
 import { InspectionTable } from './components/InspectionTable';
 import { KpiStrip } from './components/KpiStrip';
 import { NewRecordModal } from './components/NewRecordModal';
+import { PendingByAreaView } from './components/PendingByAreaView';
 import { PhotoGalleryView } from './components/PhotoGalleryView';
+import { PrintablePendingByAreaReport } from './components/PrintablePendingByAreaReport';
 import { PrintableReport } from './components/PrintableReport';
 import { PrintReportModal } from './components/PrintReportModal';
 import { RecordDetailModal } from './components/RecordDetailModal';
@@ -102,6 +104,9 @@ export default function App() {
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [printConfig, setPrintConfig] =
     useState<PrintFilterConfig>(DEFAULT_PRINT_CONFIG);
+  const [printTarget, setPrintTarget] = useState<'summary' | 'pending_by_area'>(
+    'summary'
+  );
 
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -256,6 +261,56 @@ export default function App() {
     return { total, completed, inProgressOrOpen, overdue, closureRate };
   }, [filteredRecords]);
 
+  const pendingViewRecords = useMemo(() => {
+    const q = filters.searchQuery.trim().toLowerCase();
+    return normalizedRecords.filter((r) => {
+      if (r.status === 'Completed') return false;
+      if (filters.timeMode !== 'all') {
+        if (
+          filters.selectedMonth !== 'ALL' &&
+          r.monthYear !== filters.selectedMonth
+        ) {
+          return false;
+        }
+        if (
+          filters.selectedWeekOfMonth !== 'ALL' &&
+          r.weekOfMonth !== filters.selectedWeekOfMonth
+        ) {
+          return false;
+        }
+      }
+      if (
+        filters.status !== 'ALL' &&
+        filters.status !== 'Completed' &&
+        r.status !== filters.status
+      ) {
+        return false;
+      }
+      if (filters.riskLevel !== 'ALL' && r.riskLevel !== filters.riskLevel) {
+        return false;
+      }
+      if (q) {
+        const haystack = [
+          r.id,
+          r.area,
+          r.riskCategory,
+          r.unsafeConditionDetail,
+          r.correctiveActionDetail,
+          r.assignee,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [normalizedRecords, filters]);
+
+  const globalPendingCount = useMemo(
+    () => normalizedRecords.filter((r) => r.status !== 'Completed').length,
+    [normalizedRecords]
+  );
+
   const globalOverdueCount = useMemo(
     () => normalizedRecords.filter((r) => r.status === 'Overdue').length,
     [normalizedRecords]
@@ -381,7 +436,15 @@ export default function App() {
   };
 
   const handleConfirmPrint = () => {
+    setPrintTarget('summary');
     setShowPrintModal(false);
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  };
+
+  const handlePrintPendingByArea = () => {
+    setPrintTarget('pending_by_area');
     setTimeout(() => {
       window.print();
     }, 150);
@@ -409,6 +472,7 @@ export default function App() {
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         totalCount={normalizedRecords.length}
+        pendingCount={globalPendingCount}
         overdueCount={globalOverdueCount}
         t={t}
       />
@@ -618,6 +682,20 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'pending' && (
+            <PendingByAreaView
+              records={pendingViewRecords}
+              selectedArea={filters.area}
+              onSelectArea={(area) =>
+                setFilters((prev) => ({ ...prev, area }))
+              }
+              onSelectRecord={setSelectedRecord}
+              onPrintFollowUp={handlePrintPendingByArea}
+              lang={lang}
+              t={t}
+            />
+          )}
+
           {activeTab === 'setup' && (
             <GoogleSheetsSetupView
               config={connectionConfig}
@@ -681,12 +759,21 @@ export default function App() {
       )}
       </div>
 
-      <PrintableReport
-        records={normalizedRecords}
-        config={printConfig}
-        lang={lang}
-        t={t}
-      />
+      {printTarget === 'pending_by_area' ? (
+        <PrintablePendingByAreaReport
+          records={pendingViewRecords}
+          selectedArea={filters.area}
+          lang={lang}
+          t={t}
+        />
+      ) : (
+        <PrintableReport
+          records={normalizedRecords}
+          config={printConfig}
+          lang={lang}
+          t={t}
+        />
+      )}
     </>
   );
 }

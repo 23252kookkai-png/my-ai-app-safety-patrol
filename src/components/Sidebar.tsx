@@ -3,6 +3,7 @@ import {
   ClipboardList,
   Database,
   Images,
+  ListTodo,
   X,
 } from 'lucide-react';
 import { TranslationDict } from '../i18n/translations';
@@ -19,6 +20,7 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   totalCount: number;
+  pendingCount: number;
   overdueCount: number;
   t: TranslationDict;
 }
@@ -30,6 +32,7 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   totalCount,
+  pendingCount,
   overdueCount,
   t,
 }: SidebarProps) {
@@ -54,6 +57,12 @@ export function Sidebar({
       id: 'gallery',
       label: t.nav.gallery,
       icon: Images,
+    },
+    {
+      id: 'pending',
+      label: t.nav.pending,
+      icon: ListTodo,
+      meta: `${pendingCount}`,
     },
     {
       id: 'setup',
@@ -142,7 +151,7 @@ export function Sidebar({
         {overdueCount > 0 && (
           <button
             type="button"
-            onClick={() => handleNav('records')}
+            onClick={() => handleNav('pending')}
             className="w-full text-left rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 hover:bg-red-100/70 transition-colors"
           >
             <div className="text-xs font-semibold text-[#B91C1C]">

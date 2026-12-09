@@ -31,6 +31,7 @@ export interface TranslationDict {
     overview: string;
     records: string;
     gallery: string;
+    pending: string;
     setup: string;
     closeMenu: string;
     openMenu: string;
@@ -47,6 +48,7 @@ export interface TranslationDict {
       overview: string;
       records: string;
       gallery: string;
+      pending: string;
       setup: string;
     };
     syncSheet: string;
@@ -337,6 +339,29 @@ export interface TranslationDict {
       D: string;
     };
   };
+  pendingByArea: {
+    title: string;
+    subtitle: string;
+    allAreasBtn: (n: number) => string;
+    printBtn: string;
+    totalPendingLabel: (n: number) => string;
+    overdueCountLabel: (n: number) => string;
+    overdueBadge: string;
+    noBeforePhoto: string;
+    clickToZoom: string;
+    labelInspectDate: string;
+    labelDueDate: string;
+    labelAssignee: string;
+    labelCategory: string;
+    labelActionPlan: string;
+    quickUpdateBtn: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    printReportTitle: string;
+    printAreaHeader: (area: string) => string;
+    printSignOffLine: string;
+    printGeneratedAt: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDict> = {
@@ -345,6 +370,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       overview: 'แดชบอร์ดภาพรวม',
       records: 'รายการตรวจและแก้ไข',
       gallery: 'เทียบภาพ Before / After',
+      pending: 'สรุปจุดค้างแก้ไขแยกแผนก',
       setup: 'ตั้งค่า Google Sheets',
       closeMenu: 'ปิดเมนู',
       openMenu: 'เปิดเมนูนำทาง',
@@ -361,6 +387,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         overview: 'แดชบอร์ดติดตามสภาพความไม่ปลอดภัยและการแก้ไข',
         records: 'ตารางรายการตรวจสอบและติดตามการแก้ไข',
         gallery: 'เปรียบเทียบภาพก่อนและหลังแก้ไข (Before / After)',
+        pending: 'สรุปจุดค้างแก้ไขแยกแผนก (Pending by Area)',
         setup: 'ตั้งค่าฐานข้อมูล Google Sheets',
       },
       syncSheet: 'ซิงค์ Sheet',
@@ -728,6 +755,31 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         D: 'D: <50%',
       },
     },
+    pendingByArea: {
+      title: 'สรุปจุดค้างแก้ไขแยกตามแผนก / พื้นที่ (Pending by Area)',
+      subtitle:
+        'แสดงเฉพาะรายการที่ยังไม่เสร็จสิ้น (Open / กำลังแก้ไข / เกินกำหนด) เรียงแผนกที่ค้างมากที่สุดไว้ด้านบนสุด',
+      allAreasBtn: (n) => `ทุกแผนก (${n})`,
+      printBtn: 'พิมพ์ใบติดตามงาน (Print)',
+      totalPendingLabel: (n) => `ค้างแก้ไข ${n} รายการ`,
+      overdueCountLabel: (n) => `เกินกำหนด ${n} รายการ`,
+      overdueBadge: 'เกินกำหนด (Overdue)',
+      noBeforePhoto: 'ไม่มีรูปภาพประกอบ',
+      clickToZoom: 'คลิกเพื่อขยายดูรูปเต็มจอ',
+      labelInspectDate: 'ตรวจพบ:',
+      labelDueDate: 'กำหนดเสร็จ:',
+      labelAssignee: 'ผู้รับผิดชอบ:',
+      labelCategory: 'หมวดหมู่:',
+      labelActionPlan: 'แนวทางแก้ไข:',
+      quickUpdateBtn: 'อัปเดตการแก้ไข / อัปโหลดรูป After',
+      emptyTitle: 'ไม่มีรายการค้างแก้ไขในช่วงตัวกรองที่เลือก',
+      emptyDesc:
+        'รายการทั้งหมดในแผนกและช่วงเวลาที่เลือกได้รับการแก้ไขเสร็จสิ้นเรียบร้อยแล้ว',
+      printReportTitle: 'ใบติดตามงานจุดค้างแก้ไขแยกตามแผนก (Pending Action Follow-up Sheet)',
+      printAreaHeader: (area) => `แผนก / พื้นที่: ${area}`,
+      printSignOffLine: 'ผลการแก้ไข: [ ] เสร็จสิ้น  วันที่แก้: ....../....../......  ลงชื่อ: ..............................',
+      printGeneratedAt: 'พิมพ์เมื่อ:',
+    },
   },
 
   ch: {
@@ -735,6 +787,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       overview: '安全总览仪表板',
       records: '隐患与整改台账',
       gallery: '整改前后对比图库',
+      pending: '各部门待整改汇总',
       setup: 'Google Sheets 设置',
       closeMenu: '关闭菜单',
       openMenu: '打开导航菜单',
@@ -751,6 +804,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         overview: '不安全状态与整改措施追踪仪表板',
         records: '安全隐患检查与整改台账',
         gallery: '整改前后照片对比 (Before / After)',
+        pending: '各部门未关闭隐患汇总 (Pending by Area)',
         setup: 'Google Sheets 数据库连接设置',
       },
       syncSheet: '同步表格',
@@ -1086,6 +1140,30 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         D: 'D: <50%',
       },
     },
+    pendingByArea: {
+      title: '各部门待整改隐患汇总 (Pending by Area)',
+      subtitle:
+        '仅展示尚未关闭的隐患项目（待处理 / 整改中 / 已逾期），按未整改数量从多到少排列各部门',
+      allAreasBtn: (n) => `全部部门 (${n})`,
+      printBtn: '打印整改跟进单 (Print)',
+      totalPendingLabel: (n) => `待整改 ${n} 项`,
+      overdueCountLabel: (n) => `已逾期 ${n} 项`,
+      overdueBadge: '已逾期 (Overdue)',
+      noBeforePhoto: '暂无现场照片',
+      clickToZoom: '点击查看大图',
+      labelInspectDate: '检查日期:',
+      labelDueDate: '计划完成:',
+      labelAssignee: '负责人:',
+      labelCategory: '风险类别:',
+      labelActionPlan: '整改方案:',
+      quickUpdateBtn: '更新整改 / 上传 After 照片',
+      emptyTitle: '当前筛选条件下暂无待整改项目',
+      emptyDesc: '所选部门与时间范围内的安全隐患均已完成整改关闭。',
+      printReportTitle: '各部门未关闭安全隐患整改跟进单 (Pending Action Follow-up Sheet)',
+      printAreaHeader: (area) => `部门 / 区域: ${area}`,
+      printSignOffLine: '整改结果: [ ] 已完成  完成日期: ....../....../......  签字: ..............................',
+      printGeneratedAt: '打印时间:',
+    },
   },
 
   mm: {
@@ -1093,6 +1171,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       overview: 'ခြုံငုံသုံးသပ်ချက်',
       records: 'စစ်ဆေးမှုနှင့် ပြုပြင်မှုစာရင်း',
       gallery: 'Before / After ဓာတ်ပုံနှိုင်းယှဉ်ချက်',
+      pending: 'ဌာနအလိုက် မပြီးပြတ်သေးသည့်အချက်များ',
       setup: 'Google Sheets ဆက်တင်',
       closeMenu: 'မီနူးပိတ်ရန်',
       openMenu: 'မီနူးဖွင့်ရန်',
@@ -1109,6 +1188,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         overview: 'ဘေးကင်းလုံခြုံမှု မရှိသောအခြေအနေနှင့် ပြုပြင်မှု ဒက်ရှ်ဘုတ်',
         records: 'စစ်ဆေးတွေ့ရှိချက်နှင့် ပြုပြင်ဆောင်ရွက်မှု ဇယား',
         gallery: 'ပြုပြင်မီနှင့် ပြုပြင်ပြီး ဓာတ်ပုံနှိုင်းယှဉ်ချက်',
+        pending: 'ဌာနအလိုက် ပြုပြင်ရန်ကျန်ရှိမှု အနှစ်ချုပ် (Pending by Area)',
         setup: 'Google Sheets ဒေတာဘေ့စ် ချိတ်ဆက်မှုဆက်တင်',
       },
       syncSheet: 'Sheet ချိတ်ဆက်ရန်',
@@ -1454,6 +1534,30 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         C: 'C: 50–74%',
         D: 'D: <50%',
       },
+    },
+    pendingByArea: {
+      title: 'ဌာန/ဧရိယာအလိုက် ပြုပြင်ရန်ကျန်ရှိမှု အနှစ်ချုပ် (Pending by Area)',
+      subtitle:
+        'မပြီးပြတ်သေးသည့် အချက်များ (Open / ဆောင်ရွက်ဆဲ / ရက်ကျော်) ကိုသာ ပြသထားပြီး အများဆုံးကျန်ရှိသည့်ဌာနကို အပေါ်ဆုံးတွင် စီထားသည်',
+      allAreasBtn: (n) => `ဌာနအားလုံး (${n})`,
+      printBtn: 'လိုက်နာဆောင်ရွက်ရန် ပုံနှိပ်မည် (Print)',
+      totalPendingLabel: (n) => `ကျန်ရှိ ${n} ခု`,
+      overdueCountLabel: (n) => `ရက်ကျော် ${n} ခု`,
+      overdueBadge: 'ရက်ကျော်လွန် (Overdue)',
+      noBeforePhoto: 'ဓာတ်ပုံမရှိပါ',
+      clickToZoom: 'ပုံကြီးချဲ့ကြည့်ရန် နှိပ်ပါ',
+      labelInspectDate: 'စစ်ဆေးရက်:',
+      labelDueDate: 'ပြီးစီးရမည့်ရက်:',
+      labelAssignee: 'တာဝန်ခံ:',
+      labelCategory: 'အမျိုးအစား:',
+      labelActionPlan: 'ပြုပြင်မည့်နည်းလမ်း:',
+      quickUpdateBtn: 'ပြုပြင်ချက် အပ်ဒိတ်လုပ်ရန် / After ပုံတင်ရန်',
+      emptyTitle: 'ရွေးချယ်ထားသော စစ်ထုတ်မှုအတွင်း ပြုပြင်ရန်ကျန်ရှိမှု မရှိပါ',
+      emptyDesc: 'ရွေးချယ်ထားသော ဌာနနှင့် ကာလအတွင်း အချက်အားလုံး ပြုပြင်ပြီးစီးပါပြီ။',
+      printReportTitle: 'ဌာနအလိုက် ပြုပြင်ရန်ကျန်ရှိသည့် စာရင်း (Pending Action Follow-up Sheet)',
+      printAreaHeader: (area) => `ဌာန / ဧရိယာ: ${area}`,
+      printSignOffLine: 'ပြုပြင်ပြီးစီးမှု: [ ] ပြီးစီး  ရက်စွဲ: ....../....../......  လက်မှတ်: ..............................',
+      printGeneratedAt: 'ပုံနှိပ်သည့်အချိန်:',
     },
   },
 };
